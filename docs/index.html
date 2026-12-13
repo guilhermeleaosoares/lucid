@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lucid — Local self-improving coding agent</title>
+  <meta name="description" content="Lucid is a local CLI coding agent for consumer GPUs. Fast in-context working memory while you work, verified LoRA weight consolidation while it sleeps.">
+  <link rel="icon" type="image/svg+xml" href="assets/lucid_mark.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- Persistent reactive 3D sapphire gemstone & frosted wave stage -->
+  <div class="stage-wrap" aria-hidden="true">
+    <canvas id="lucid-stage"></canvas>
+    <div class="stage-fallback" id="stage-fallback">
+      <img src="assets/lucid_mark.svg" alt="" width="120" height="120">
+    </div>
+  </div>
+
+  <!-- Quiet calibration header -->
+  <header class="site-header">
+    <a class="brand-link" href="#top" aria-label="Lucid home">
+      <img src="assets/lucid_wordmark_light.svg" alt="Lucid" height="28">
+    </a>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="#why">Why it exists</a>
+      <a href="#how">How it works</a>
+      <a href="#worth">Why it matters</a>
+      <a class="nav-cta" href="https://github.com/guilhermeleaosoares/lucid" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <!-- Chapter 1: Hero — What Lucid is -->
+    <section class="chapter chapter-hero" data-chapter="hero">
+      <div class="col col-left">
+        <h1>A local coding agent that improves between sessions.</h1>
+        <p class="lead">
+          Lucid runs open-weight models directly on your GPU. It captures project conventions as fast working memory while you work, then consolidates verified sessions into lightweight LoRA adapters when you let it sleep.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#start">Install Lucid</a>
+          <a class="btn btn-quiet" href="https://github.com/guilhermeleaosoares/lucid" target="_blank" rel="noopener">Read source on GitHub</a>
+        </div>
+        <p class="drag-note">Drag anywhere on the crystal to inspect it, or scroll to trace a consolidation cycle.</p>
+      </div>
+    </section>
+
+    <!-- Chapter 2: Why it exists -->
+    <section class="chapter chapter-why" id="why" data-chapter="why">
+      <div class="col col-left">
+        <h2>Local models forget everything the moment a session closes.</h2>
+        <p>
+          Every new chat starts from zero. Teams try to work around that by pasting larger instruction files into every prompt, which crowds out working context and degrades reasoning on smaller local models.
+        </p>
+        <p>
+          Cloud subscriptions remember a little more, but your repositories, command histories, and internal conventions leave your machine—and you still cannot shape the model's weights around the codebase you actually maintain.
+        </p>
+        <dl class="contrast-list">
+          <div class="contrast-row">
+            <dt>Static prompt files</dt>
+            <dd>Grow until they eat half your context window and get ignored halfway through a multi-file task.</dd>
+          </div>
+          <div class="contrast-row">
+            <dt>Stateless local chats</dt>
+            <dd>Repeat the same build command mistakes and project quirks every single morning.</dd>
+          </div>
+          <div class="contrast-row">
+            <dt>Lucid</dt>
+            <dd>Keeps context lean during Wake, then folds proven fixes into your own local adapter during Sleep.</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- Chapter 3: How it works (true 3-step sequence; text shifts right while 3D crystal moves left) -->
+    <section class="chapter chapter-how" id="how" data-chapter="how">
+      <div class="col col-right">
+        <h2>Two learning speeds, separated by a strict gate.</h2>
+        <p>
+          Select a phase below—or keep scrolling—to see how Lucid moves a lesson from short-term context into permanent adapter weights.
+        </p>
+
+        <ol class="phase-list interactive-panel" role="tablist" aria-label="Lucid learning loop">
+          <li class="phase-item is-active" data-stage="wake">
+            <button type="button" class="phase-trigger" role="tab" aria-selected="true">
+              <span class="phase-num">1</span>
+              <span class="phase-heading">Solve and capture during Wake</span>
+            </button>
+            <div class="phase-body">
+              <p>
+                Work inside a keyboard-only terminal with jailed file tools, progressive <code>SKILL.md</code> skills, and hot-reloading MCP servers. Up to three relevant working memories inject at the end of context, while automatic compaction at 75% saturation keeps 32K sessions focused.
+              </p>
+            </div>
+          </li>
+
+          <li class="phase-item" data-stage="sleep">
+            <button type="button" class="phase-trigger" role="tab" aria-selected="false">
+              <span class="phase-num">2</span>
+              <span class="phase-heading">Curate and train during Sleep</span>
+            </button>
+            <div class="phase-body">
+              <p>
+                Run <code>/dream</code> when idle. Lucid curates verified trajectories and failure-to-fix pairs alongside a replay buffer, trains a 4-bit QLoRA update in an isolated subprocess that releases 100% of VRAM on exit, and exports a GGUF LoRA automatically.
+              </p>
+            </div>
+          </li>
+
+          <li class="phase-item" data-stage="gate">
+            <button type="button" class="phase-trigger" role="tab" aria-selected="false">
+              <span class="phase-num">3</span>
+              <span class="phase-heading">Verify through the Recall Gate</span>
+            </button>
+            <div class="phase-body">
+              <p>
+                Every candidate adapter is evaluated in an isolated workspace with working memory turned off. Only if it solves new tasks without regressing anchor tests does Lucid promote the new version and prune the absorbed working memories.
+              </p>
+            </div>
+          </li>
+        </ol>
+
+        <div class="terminal-specimen interactive-panel" aria-live="polite">
+          <div class="specimen-bar">
+            <span class="specimen-title" id="specimen-title">wake / coding v1</span>
+            <span class="specimen-metric" id="specimen-metric">22.4 tok/s at 32K context</span>
+          </div>
+          <pre class="specimen-code" id="specimen-code"><code>│ Add progressive boss scaling and a reusable sprite skill
+  ┊ Loading workspace files and checking active memories
+  ● read_lines   js/world.js (1-120)
+  ● load_skill   skill-creator
+  ● write_file   .lucid/skills/pixel-sprites/SKILL.md
+  ✓ run_cmd      node test/headless.js -> 8/8 passed</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- Chapter 4: Why it's worth it + Start -->
+    <section class="chapter chapter-worth" id="worth" data-chapter="worth">
+      <div class="col col-left">
+        <h2>Measured on consumer hardware you already own.</h2>
+        <p>
+          Lucid is engineered around an ordinary 8 GB desktop GPU—no multi-GPU cluster, no per-token API meter, and no opaque background telemetry.
+        </p>
+
+        <div class="metrics-grid">
+          <div class="metric">
+            <div class="metric-val">8 GB</div>
+            <div class="metric-desc">VRAM ceiling (tested on an RTX 3070 with free-VRAM-aware offloading)</div>
+          </div>
+          <div class="metric">
+            <div class="metric-val">22.4 tok/s</div>
+            <div class="metric-desc">Measured Qwen4-35B-A3B decode at 32,768 context with built-in MTP</div>
+          </div>
+          <div class="metric">
+            <div class="metric-val">63 MB</div>
+            <div class="metric-desc">Versioned GGUF LoRA adapter you can switch or roll back in <code>/models</code></div>
+          </div>
+          <div class="metric">
+            <div class="metric-val">0 bytes</div>
+            <div class="metric-desc">Code or session history sent off your machine</div>
+          </div>
+        </div>
+
+        <div class="install-block interactive-panel" id="start">
+          <h3>Try it in two minutes</h3>
+          <p class="install-note">Runs immediately in zero-GPU demo mode, or point <code>lucid.toml</code> at any local GGUF.</p>
+          <div class="cmd-box">
+            <div class="cmd-bar">
+              <span class="cmd-label">shell</span>
+              <button type="button" class="copy-btn" id="copy-btn" aria-label="Copy install commands">Copy</button>
+            </div>
+            <pre><code id="install-cmd">git clone https://github.com/guilhermeleaosoares/lucid.git
+cd lucid &amp;&amp; pip install -e ".[dev]"
+lucid --demo</code></pre>
+          </div>
+          <div class="install-links">
+            <a class="btn btn-primary" href="https://github.com/guilhermeleaosoares/lucid" target="_blank" rel="noopener">Open repository</a>
+            <a class="btn btn-quiet" href="https://github.com/guilhermeleaosoares/lucid/blob/main/README.md" target="_blank" rel="noopener">Setup guide</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <img src="assets/lucid_wordmark_light.svg" alt="Lucid" height="20">
+      <p>MIT License. Built for local-first developers on Windows, macOS, and Linux.</p>
+    </div>
+  </footer>
+
+  <script type="module" src="main.js"></script>
+</body>
+</html>

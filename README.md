@@ -12,6 +12,7 @@
 </p>
 
 <p align="center">
+  <a href="https://guilhermeleaosoares.github.io/lucid/"><img alt="Website" src="https://img.shields.io/badge/website-guilhermeleaosoares.github.io%2Flucid-00B4E6.svg?style=flat-square"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-1652F0.svg?style=flat-square"></a>
   <img alt="Python 3.11+" src="https://img.shields.io/badge/python-3.11%2B-0A8FF5.svg?style=flat-square">
   <img alt="Inference: llama.cpp" src="https://img.shields.io/badge/inference-llama.cpp-00C6F0.svg?style=flat-square">

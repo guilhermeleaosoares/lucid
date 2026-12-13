@@ -1,0 +1,580 @@
+:root {
+  --canvas: #F4F6F8;
+  --surface: #E7ECF1;
+  --surface-elevated: rgba(244, 246, 248, 0.84);
+  --rule: #D0D9E3;
+  --ink: #111824;
+  --muted: #526072;
+  --cobalt: #1652F0;
+  --cobalt-deep: #0E3CC0;
+  --cobalt-soft: #DCE6FF;
+  --cyan: #00B4E6;
+  --emerald: #157A4B;
+  --font-sans: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', 'Cascadia Mono', 'SFMono-Regular', Consolas, monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(68% 58% at 78% 18%, rgba(0, 180, 230, 0.09) 0%, rgba(244, 246, 248, 0) 68%),
+    radial-gradient(54% 48% at 22% 62%, rgba(22, 82, 240, 0.06) 0%, rgba(244, 246, 248, 0) 70%),
+    var(--canvas);
+  color: var(--ink);
+  overflow-x: hidden;
+}
+
+body.is-dragging-3d {
+  cursor: grabbing;
+  user-select: none;
+}
+
+/* Sticky full-viewport WebGL optical sculpture stage */
+.stage-wrap {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+#lucid-stage {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.stage-fallback {
+  display: none;
+  position: absolute;
+  right: 14vw;
+  top: 50%;
+  transform: translateY(-50%);
+  opacity: 0.9;
+}
+
+.stage-wrap.is-fallback .stage-fallback {
+  display: block;
+}
+
+/* Header */
+.site-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px clamp(20px, 5vw, 64px);
+  background: rgba(244, 246, 248, 0.78);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(208, 217, 227, 0.7);
+}
+
+.brand-link {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.site-nav {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+
+.site-nav a {
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  transition: color 140ms ease;
+}
+
+.site-nav a:hover,
+.site-nav a:focus-visible {
+  color: var(--ink);
+}
+
+.site-nav .nav-cta {
+  color: var(--cobalt);
+  padding: 7px 14px;
+  border: 1px solid rgba(22, 82, 240, 0.3);
+  border-radius: 6px;
+}
+
+.site-nav .nav-cta:hover,
+.site-nav .nav-cta:focus-visible {
+  background: var(--cobalt);
+  color: #ffffff;
+  border-color: var(--cobalt);
+}
+
+/* Narrative chapters layered cleanly over the 3D stage */
+main {
+  position: relative;
+  z-index: 5;
+}
+
+.chapter {
+  min-height: 92vh;
+  display: flex;
+  align-items: center;
+  padding: 120px clamp(20px, 6vw, 88px) 96px;
+}
+
+.chapter-hero {
+  min-height: 100vh;
+  padding-top: 132px;
+}
+
+.chapter + .chapter {
+  border-top: 1px solid rgba(208, 217, 227, 0.55);
+}
+
+.col {
+  width: min(540px, 48vw);
+}
+
+.col-left {
+  margin-right: auto;
+}
+
+.col-right {
+  margin-left: auto;
+}
+
+/* Typography */
+h1 {
+  margin: 0 0 22px;
+  font-size: clamp(2.35rem, 4.4vw, 3.65rem);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.032em;
+  color: var(--ink);
+}
+
+h2 {
+  margin: 0 0 20px;
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+}
+
+h3 {
+  margin: 0 0 8px;
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -0.012em;
+}
+
+p {
+  margin: 0 0 18px;
+  font-size: 1.035rem;
+  line-height: 1.65;
+  color: var(--muted);
+  max-width: 58ch;
+}
+
+.lead {
+  font-size: 1.14rem;
+  line-height: 1.6;
+  color: #2E3A4A;
+  margin-bottom: 30px;
+}
+
+code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+  color: var(--ink);
+  background: rgba(231, 236, 241, 0.9);
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+
+/* Buttons */
+.hero-actions,
+.install-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 11px 20px;
+  font-size: 0.95rem;
+  font-weight: 500;
+  border-radius: 6px;
+  text-decoration: none;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.btn-primary {
+  background: var(--cobalt);
+  color: #ffffff;
+  border: 1px solid var(--cobalt);
+}
+
+.btn-primary:hover,
+.btn-primary:focus-visible {
+  background: var(--cobalt-deep);
+  border-color: var(--cobalt-deep);
+}
+
+.btn-quiet {
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--rule);
+}
+
+.btn-quiet:hover,
+.btn-quiet:focus-visible {
+  border-color: var(--ink);
+  background: rgba(255, 255, 255, 0.65);
+}
+
+.drag-note {
+  margin-top: 28px;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+/* Chapter 2: Contrast list (hairline rows, zero card clutter) */
+.contrast-list {
+  margin: 28px 0 0;
+  padding: 0;
+  border-top: 1px solid var(--rule);
+}
+
+.contrast-row {
+  display: grid;
+  grid-template-columns: 164px 1fr;
+  gap: 16px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.contrast-row dt {
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: var(--ink);
+}
+
+.contrast-row:last-child dt {
+  color: var(--cobalt);
+}
+
+.contrast-row dd {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+/* Chapter 3: Interactive 3-step sequence */
+.phase-list {
+  list-style: none;
+  margin: 24px 0 22px;
+  padding: 0;
+  border-top: 1px solid var(--rule);
+}
+
+.phase-item {
+  border-bottom: 1px solid var(--rule);
+}
+
+.phase-trigger {
+  width: 100%;
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  padding: 16px 4px;
+  background: none;
+  border: 0;
+  text-align: left;
+  cursor: pointer;
+  font-family: var(--font-sans);
+  color: var(--muted);
+  transition: color 140ms ease;
+}
+
+.phase-trigger:hover,
+.phase-trigger:focus-visible,
+.phase-item.is-active .phase-trigger {
+  color: var(--ink);
+}
+
+.phase-num {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--muted);
+  min-width: 18px;
+}
+
+.phase-item.is-active .phase-num {
+  color: var(--cobalt);
+}
+
+.phase-item[data-stage="gate"].is-active .phase-num {
+  color: var(--emerald);
+}
+
+.phase-heading {
+  font-size: 1.03rem;
+  font-weight: 600;
+}
+
+.phase-body {
+  display: none;
+  padding: 0 4px 16px 32px;
+}
+
+.phase-item.is-active .phase-body {
+  display: block;
+}
+
+.phase-body p {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+/* Live CLI specimen well */
+.terminal-specimen {
+  background: var(--surface-elevated);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.specimen-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 14px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--rule);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+}
+
+.specimen-title {
+  color: var(--cobalt);
+  font-weight: 500;
+}
+
+.specimen-metric {
+  color: var(--muted);
+}
+
+.specimen-code {
+  margin: 0;
+  padding: 14px 16px;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  line-height: 1.6;
+  color: var(--ink);
+  overflow-x: auto;
+}
+
+.specimen-code code {
+  background: none;
+  padding: 0;
+  font-size: inherit;
+}
+
+/* Chapter 4: Concrete numbers & install */
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px 28px;
+  margin: 28px 0 36px;
+  padding: 24px 0;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+
+.metric-val {
+  font-family: var(--font-mono);
+  font-size: 1.65rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  margin-bottom: 6px;
+}
+
+.metric-desc {
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.install-block {
+  padding-top: 6px;
+}
+
+.install-note {
+  font-size: 0.94rem;
+  margin-bottom: 14px;
+}
+
+.cmd-box {
+  background: var(--surface-elevated);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  overflow: hidden;
+  margin-bottom: 20px;
+}
+
+.cmd-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 12px 7px 16px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--rule);
+}
+
+.cmd-label {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
+.cmd-box pre {
+  margin: 0;
+  padding: 14px 16px;
+  font-family: var(--font-mono);
+  font-size: 0.83rem;
+  line-height: 1.65;
+  overflow-x: auto;
+}
+
+.cmd-box code {
+  background: none;
+  padding: 0;
+  font-size: inherit;
+}
+
+.copy-btn {
+  padding: 4px 11px;
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--ink);
+  background: #ffffff;
+  border: 1px solid var(--rule);
+  border-radius: 5px;
+  cursor: pointer;
+  transition: border-color 140ms ease, color 140ms ease;
+}
+
+.copy-btn:hover,
+.copy-btn:focus-visible {
+  border-color: var(--cobalt);
+  color: var(--cobalt);
+}
+
+/* Footer */
+.site-footer {
+  position: relative;
+  z-index: 5;
+  border-top: 1px solid var(--rule);
+  background: rgba(244, 246, 248, 0.9);
+  padding: 28px clamp(20px, 6vw, 88px);
+}
+
+.footer-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.footer-inner p {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+/* Visible keyboard focus everywhere */
+:focus-visible {
+  outline: 2px solid var(--cobalt);
+  outline-offset: 2px;
+}
+
+/* Responsive mobile / tablet layout: dedicated clean crystal stage above readable prose */
+@media (max-width: 959px) {
+  .site-nav a:not(.nav-cta) {
+    display: none;
+  }
+
+  .stage-wrap {
+    top: 62px;
+    height: 36vh;
+    bottom: auto;
+    mask-image: linear-gradient(to bottom, black 82%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom, black 82%, transparent 100%);
+  }
+
+  .chapter {
+    min-height: auto;
+    padding: 56px 20px 60px;
+    background: rgba(244, 246, 248, 0.92);
+  }
+
+  .chapter-hero {
+    min-height: auto;
+    padding-top: calc(62px + 37vh);
+    background: linear-gradient(to bottom, transparent 0%, rgba(244, 246, 248, 0.96) calc(62px + 36vh));
+  }
+
+  .col {
+    width: 100%;
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  .contrast-row {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+
+  .metrics-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
