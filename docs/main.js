@@ -17,10 +17,10 @@ const SPECIMENS = {
     title: 'dream / coding v1 to v2',
     metric: 'loss 2.79 to 1.16 (5.5 / 8.0 GB)',
     code: [
-      'Stage A  Deterministic triage: 12 verified episodes, 4 DPO pairs',
+      'Stage A  Deterministic triage: 12 verified runs, 4 DPO pairs',
       'Stage B  Replay buffer mix: 20% prior consolidated anchors',
       'Stage C  Isolated 4-bit NF4 QLoRA (TF32 + SDPA, rank 16)',
-      'Export   PEFT safetensors -> adapter.gguf (63.0 MB, 504 tensors)',
+      'Export   PEFT -> adapter.gguf (63.0 MB, 504 tensors)',
       'VRAM     Subprocess exited -> 100% CUDA memory reclaimed',
     ].join('\n'),
   },
@@ -28,10 +28,10 @@ const SPECIMENS = {
     title: 'recall gate / memory off',
     metric: '4/4 passed, 0 regressions',
     code: [
-      'Sandbox  Isolated workspace copy, active memories disabled',
-      'Anchor 1 ledger formatting and rounding         PASS (0 retries)',
-      'Anchor 2 multi-tag aggregation                  PASS (0 retries)',
-      'New #1   daily totals without memory hints      PASS (0 retries)',
+      'Sandbox  Isolated workspace copy, active memories off',
+      'Anchor 1 ledger formatting & rounding     PASS (0 retries)',
+      'Anchor 2 multi-tag aggregation            PASS (0 retries)',
+      'New #1   daily totals without hints       PASS (0 retries)',
       'Verdict  Promoted coding v2, pruned 2 absorbed memories',
     ].join('\n'),
   },
@@ -39,6 +39,7 @@ const SPECIMENS = {
 
 const canvas = document.getElementById('lucid-stage');
 const stageWrap = document.querySelector('.stage-wrap');
+const heroFoot = document.getElementById('hero-foot');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const sceneCtrl = initLucidScene(canvas, {
@@ -51,12 +52,12 @@ if (!sceneCtrl) {
   stageWrap.classList.add('is-fallback');
 }
 
-// Chapter tracking, header reveal, and continuous 3D scroll choreography
 const chapters = Array.from(document.querySelectorAll('.chapter'));
 const railDots = Array.from(document.querySelectorAll('.rail-dot'));
 const howSection = document.getElementById('how');
 let userPinnedStage = false;
 let currentStage = 'wake';
+let stageActiveInHow = false;
 
 function updateActiveRail() {
   const probeY = window.scrollY + window.innerHeight * 0.42;
@@ -73,23 +74,46 @@ function updateActiveRail() {
 
 function syncScroll() {
   const scrollY = window.scrollY;
-  document.body.classList.toggle('is-scrolled', scrollY > 140);
+  const vh = Math.max(1, window.innerHeight);
+  const desktop = window.innerWidth >= 960;
+  document.body.classList.toggle('is-scrolled', scrollY > 110);
   updateActiveRail();
 
-  if (!sceneCtrl) return;
-  const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-  sceneCtrl.setScrollProgress(scrollY / maxScroll);
+  // Immediately clear the centered Hero footer & glide the 3D crystal right as soon as user starts scrolling
+  const heroExit = Math.max(0, Math.min(1, scrollY / (vh * 0.34)));
+  if (heroFoot && desktop) {
+    const fade = Math.max(0, 1 - heroExit * 2.1);
+    heroFoot.style.opacity = fade.toFixed(3);
+    heroFoot.style.pointerEvents = fade > 0.25 ? '' : 'none';
+  } else if (heroFoot) {
+    heroFoot.style.opacity = '';
+    heroFoot.style.pointerEvents = '';
+  }
 
-  // When scrolling inside Chapter 3 without a manual tab lock, auto-step Wake -> Sleep -> Gate
-  if (howSection && !userPinnedStage) {
+  if (!sceneCtrl) return;
+  const maxScroll = Math.max(1, document.documentElement.scrollHeight - vh);
+  sceneCtrl.setScrollState({
+    progress: scrollY / maxScroll,
+    heroExit,
+  });
+
+  // Strictly scope Chapter 3 Wake/Sleep/Gate 3D modes to while #how is actually in view
+  if (howSection) {
     const rect = howSection.getBoundingClientRect();
-    const vh = window.innerHeight;
-    if (rect.top < vh * 0.65 && rect.bottom > vh * 0.25) {
-      const sub = (vh * 0.5 - rect.top) / Math.max(1, rect.height * 0.72);
-      const nextStage = sub < 0.36 ? 'wake' : sub < 0.72 ? 'sleep' : 'gate';
-      if (nextStage !== currentStage) {
-        activatePhase(nextStage, { userTriggered: false, sync3D: true });
+    const inHow = rect.top < vh * 0.55 && rect.bottom > vh * 0.35;
+    if (inHow) {
+      stageActiveInHow = true;
+      if (!userPinnedStage) {
+        const sub = (vh * 0.45 - rect.top) / Math.max(1, rect.height * 0.65);
+        const nextStage = sub < 0.36 ? 'wake' : sub < 0.72 ? 'sleep' : 'gate';
+        if (nextStage !== currentStage) {
+          activatePhase(nextStage, { userTriggered: false, sync3D: true });
+        }
       }
+    } else if (stageActiveInHow) {
+      stageActiveInHow = false;
+      userPinnedStage = false;
+      sceneCtrl.setStageMode('auto');
     }
   }
 }
@@ -98,7 +122,6 @@ window.addEventListener('scroll', syncScroll, { passive: true });
 window.addEventListener('resize', syncScroll, { passive: true });
 syncScroll();
 
-// Interactive Wake / Sleep / Recall Gate selector wired directly into the 3D sculpture
 const phaseItems = Array.from(document.querySelectorAll('.phase-item'));
 const titleEl = document.getElementById('specimen-title');
 const metricEl = document.getElementById('specimen-metric');
@@ -132,22 +155,6 @@ for (const item of phaseItems) {
   });
 }
 
-// Release Chapter 3 stage override smoothly when scrolling out of Chapter 3
-if (howSection && 'IntersectionObserver' in window) {
-  const obs = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) {
-          userPinnedStage = false;
-          if (sceneCtrl) sceneCtrl.setStageMode('auto');
-        }
-      }
-    },
-    { threshold: 0.12 }
-  );
-  obs.observe(howSection);
-}
-
 // Tactile 3D pointer perspective tilt + cursor specular sheen on optical glass panels
 if (!reducedMotion) {
   const tiltEls = Array.from(document.querySelectorAll('.glass-tilt'));
@@ -156,8 +163,8 @@ if (!reducedMotion) {
       const r = el.getBoundingClientRect();
       const px = (e.clientX - r.left) / Math.max(1, r.width);
       const py = (e.clientY - r.top) / Math.max(1, r.height);
-      const rx = (0.5 - py) * 7.5;
-      const ry = (px - 0.5) * 9.0;
+      const rx = (0.5 - py) * 7.0;
+      const ry = (px - 0.5) * 8.5;
       el.style.setProperty('--rx', `${rx.toFixed(2)}deg`);
       el.style.setProperty('--ry', `${ry.toFixed(2)}deg`);
       el.style.setProperty('--mx', `${(px * 100).toFixed(1)}%`);

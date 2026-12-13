@@ -1,13 +1,13 @@
 /**
  * Lucid optical studio 3D WebGL scene (Three.js r170).
- * Studio photography lighting & sculptural geometry faithful to lucid_hero_neural_light.jpg:
- * - Photographic alabaster studio cyclorama backdrop for clean optical refraction
- * - True multi-tier lapidary cushion-cut royal sapphire (zero violet shift, razor-sharp planar facets)
- * - 9 softly beveled, satin-frosted sea-glass wave laminates cradling the sapphire
- * - Grounded directional studio shadow + luminous blue caustic floor pool
- * - Reactive 3D elements: cursor-tracked directional glint, hover aperture breathing,
- *   360° drag with inertia, click consolidation ripple wave, 14 cursor-repelling frosted memory prisms,
- *   animated action-potential neural wave + optical consolidation plates (Sleep), and dual Recall Gate rings.
+ * Engineered to replicate the architectural optical motif of lucid_hero_neural_light.jpg:
+ * - Real-time GLSL multi-bounce raytraced 30-plane lapidary cushion-diamond sapphire
+ *   (snell refraction, RGB chromatic dispersion, total internal reflection, Beer-Lambert royal cobalt depth)
+ * - 9 tightly laminated, silky rounded-edge swept frosted sea-glass wave ribbons tracing the exact
+ *   asymmetrical double-S sculpture silhouette (physically refracting the opaque raytraced sapphire!)
+ * - Reactive studio caustic floor shader, cursor-steered studio softbox light, 360° drag inertia,
+ *   hover optical aperture & traveling glass-laminate wave ripple, Sleep consolidation wave, and Recall Gate rings.
+ * - Zero cheap floating particle pills. Frustum-locked column coordinates prevent text/card overlap at all widths.
  */
 import * as THREE from 'three';
 
@@ -15,7 +15,7 @@ const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const lerp = (a, b, t) => a + (b - a) * t;
 const smoothstep = (t) => t * t * (3 - 2 * t);
 
-/** Photographic alabaster studio cyclorama backdrop (used as scene.background for authentic glass transmission). */
+/** Photographic alabaster studio cyclorama backdrop (used as scene.background for true glass refraction). */
 function buildStudioBackdropTexture() {
   const w = 1024;
   const h = 1024;
@@ -25,16 +25,16 @@ function buildStudioBackdropTexture() {
   const ctx = canvas.getContext('2d');
 
   const base = ctx.createLinearGradient(0, 0, w, h);
-  base.addColorStop(0.0, '#f7f9fb');
-  base.addColorStop(0.50, '#f3f6f9');
-  base.addColorStop(0.84, '#e9eff6');
-  base.addColorStop(1.0, '#e2e9f2');
+  base.addColorStop(0.0, '#f6f8fa');
+  base.addColorStop(0.52, '#f1f4f8');
+  base.addColorStop(0.86, '#e7edf4');
+  base.addColorStop(1.0, '#dfe7f0');
   ctx.fillStyle = base;
   ctx.fillRect(0, 0, w, h);
 
-  const glow = ctx.createRadialGradient(w * 0.5, h * 0.46, 30, w * 0.5, h * 0.46, w * 0.44);
-  glow.addColorStop(0.0, 'rgba(220, 242, 253, 0.30)');
-  glow.addColorStop(0.55, 'rgba(234, 243, 251, 0.10)');
+  const glow = ctx.createRadialGradient(w * 0.5, h * 0.45, 24, w * 0.5, h * 0.45, w * 0.44);
+  glow.addColorStop(0.0, 'rgba(222, 242, 253, 0.28)');
+  glow.addColorStop(0.6, 'rgba(235, 243, 250, 0.09)');
   glow.addColorStop(1.0, 'rgba(244, 246, 248, 0.0)');
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, w, h);
@@ -44,12 +44,8 @@ function buildStudioBackdropTexture() {
   return tex;
 }
 
-/**
- * Procedural 1024x512 studio photography HDRI softbox environment.
- * Tuned specifically for cool pure royal-sapphire & cyan refraction (no warm/magenta tint)
- * with strong dark-navy optical flags adjacent to crisp white/ice-cyan strips for true lapidary facet contrast.
- */
-function buildPhotographicStudioEnv(renderer) {
+/** High-contrast photographic studio softbox HDRI for the frosted glass laminates. */
+function buildStudioEnv(renderer) {
   const w = 1024;
   const h = 512;
   const canvas = document.createElement('canvas');
@@ -58,23 +54,23 @@ function buildPhotographicStudioEnv(renderer) {
   const ctx = canvas.getContext('2d');
 
   const bg = ctx.createLinearGradient(0, 0, 0, h);
-  bg.addColorStop(0.0, '#edf5fc');   // Slightly cool zenith avoids chalky white washout on top facets
-  bg.addColorStop(0.20, '#d8e9f8');
-  bg.addColorStop(0.38, '#7ab8ee');
-  bg.addColorStop(0.50, '#04277c');  // Pure deep royal-cobalt horizon absorption band
-  bg.addColorStop(0.68, '#02154a');  // Deep midnight sapphire
-  bg.addColorStop(0.84, '#499ce0');
-  bg.addColorStop(1.0, '#d5e4f2');
+  bg.addColorStop(0.0, '#f4f9ff');
+  bg.addColorStop(0.24, '#e3effa');
+  bg.addColorStop(0.46, '#9bc8ef');
+  bg.addColorStop(0.56, '#1444a8');
+  bg.addColorStop(0.74, '#092a78');
+  bg.addColorStop(0.88, '#90c2e8');
+  bg.addColorStop(1.0, '#e2ebf4');
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, w, h);
 
-  const drawSoftbox = (cx, cy, rx, ry, inner, outer) => {
+  const softbox = (cx, cy, rx, ry, inner, outer) => {
     ctx.save();
     ctx.translate(cx, cy);
     ctx.scale(1, ry / rx);
-    const g = ctx.createRadialGradient(0, 0, rx * 0.14, 0, 0, rx);
+    const g = ctx.createRadialGradient(0, 0, rx * 0.15, 0, 0, rx);
     g.addColorStop(0, inner);
-    g.addColorStop(0.52, inner);
+    g.addColorStop(0.55, inner);
     g.addColorStop(1, outer);
     ctx.fillStyle = g;
     ctx.beginPath();
@@ -83,27 +79,10 @@ function buildPhotographicStudioEnv(renderer) {
     ctx.restore();
   };
 
-  drawSoftbox(w * 0.50, h * 0.12, 260, 68, 'rgba(245,252,255,0.98)', 'rgba(245,252,255,0)');
-  drawSoftbox(w * 0.18, h * 0.34, 130, 108, 'rgba(102,226,255,0.96)', 'rgba(102,226,255,0)');
-  drawSoftbox(w * 0.78, h * 0.30, 124, 92, 'rgba(240,250,255,0.96)', 'rgba(240,250,255,0)');
-  drawSoftbox(w * 0.85, h * 0.56, 125, 92, 'rgba(14,132,255,0.94)', 'rgba(14,132,255,0)');
-  drawSoftbox(w * 0.30, h * 0.62, 115, 82, 'rgba(56,216,255,0.90)', 'rgba(56,216,255,0)');
-
-  // Sharp vertical reflector strips & dark optical flags (produces clean planar gem flash)
-  const strips = [
-    { x: 90,  y: 55,  sw: 26, sh: 270, color: 'rgba(245,252,255,0.98)' },
-    { x: 132, y: 80,  sw: 52, sh: 305, color: 'rgba(1,12,48,0.98)' },
-    { x: 344, y: 98,  sw: 62, sh: 278, color: 'rgba(1,16,66,0.96)' },
-    { x: 422, y: 68,  sw: 22, sh: 252, color: 'rgba(162,242,255,1.0)' },
-    { x: 472, y: 120, sw: 96, sh: 220, color: 'rgba(2,38,162,0.92)' },
-    { x: 604, y: 94,  sw: 66, sh: 280, color: 'rgba(1,12,48,0.97)' },
-    { x: 688, y: 58,  sw: 26, sh: 260, color: 'rgba(240,250,255,0.98)' },
-    { x: 868, y: 102, sw: 36, sh: 242, color: 'rgba(36,212,255,0.96)' },
-  ];
-  for (const s of strips) {
-    ctx.fillStyle = s.color;
-    ctx.fillRect(s.x, s.y, s.sw, s.sh);
-  }
+  softbox(w * 0.48, h * 0.12, 290, 74, 'rgba(255,255,255,0.98)', 'rgba(255,255,255,0)');
+  softbox(w * 0.16, h * 0.34, 150, 115, 'rgba(130,234,255,0.92)', 'rgba(130,234,255,0)');
+  softbox(w * 0.82, h * 0.30, 145, 100, 'rgba(255,255,255,0.95)', 'rgba(255,255,255,0)');
+  softbox(w * 0.84, h * 0.60, 130, 90, 'rgba(38,148,255,0.88)', 'rgba(38,148,255,0)');
 
   const equirect = new THREE.CanvasTexture(canvas);
   equirect.mapping = THREE.EquirectangularReflectionMapping;
@@ -118,203 +97,577 @@ function buildPhotographicStudioEnv(renderer) {
   return envRT.texture;
 }
 
+// ===========================================================================
+// 1. ANALYTIC 30-PLANE LAPIDARY DIAMOND-CUSHION SAPPHIRE + GLSL RAYTRACER
+// ===========================================================================
+
+const NUM_SAPPHIRE_PLANES = 30;
+
 /**
- * Multi-tier lapidary cushion-lozenge royal sapphire geometry (100% planar split-vertex facets).
- * Proportions match the bold jewel-cut royal sapphire cradled inside lucid_hero_neural_light.jpg.
+ * Defines a 30-plane diamond-oriented Asscher/cushion step-cut royal sapphire.
+ * Both the 3D mesh and the GLSL internal multi-bounce raytracer consume this exact plane list.
  */
-function createLapidarySapphireGeometry(scale = 1.0) {
-  const N = 8;
-  const rings = [
-    { z: -0.94, rx: 0.0,  ry: 0.0,  rot: 0 },
-    { z: -0.70, rx: 0.34, ry: 0.41, rot: Math.PI / 8 },
-    { z: -0.42, rx: 0.72, ry: 0.85, rot: 0 },
-    { z: -0.10, rx: 1.02, ry: 1.20, rot: Math.PI / 8 }, // Back girdle
-    { z:  0.08, rx: 1.02, ry: 1.20, rot: Math.PI / 8 }, // Front girdle
-    { z:  0.29, rx: 0.85, ry: 1.00, rot: 0 },           // Crown star tier
-    { z:  0.46, rx: 0.64, ry: 0.76, rot: Math.PI / 8 }, // Upper crown bezel tier
-    { z:  0.57, rx: 0.42, ry: 0.50, rot: Math.PI / 8 }, // Table rim
-    { z:  0.57, rx: 0.0,  ry: 0.0,  rot: 0 },           // Flat table center
-  ];
-
-  function ringPoint(ring, idx) {
-    if (ring.rx === 0 && ring.ry === 0) return [0, 0, ring.z * scale];
-    const a = (idx / N) * Math.PI * 2 + ring.rot;
-    const ca = Math.cos(a);
-    const sa = Math.sin(a);
-    const p = 2.35; // Refined cushion-lozenge jewel silhouette
-    const denom = Math.pow(Math.pow(Math.abs(ca), p) + Math.pow(Math.abs(sa), p), 1 / p);
-    return [
-      (ca / denom) * ring.rx * scale,
-      (sa / denom) * ring.ry * scale,
-      ring.z * scale,
-    ];
-  }
-
-  const positions = [];
-  const pushTri = (a, b, c) => {
-    positions.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]);
+function createLapidaryPlanes() {
+  const raw = [];
+  const add = (nx, ny, nz, d) => {
+    const v = new THREE.Vector3(nx, ny, nz).normalize();
+    raw.push(new THREE.Vector4(v.x, v.y, v.z, d));
   };
 
-  for (let r = 0; r < rings.length - 1; r++) {
-    const r0 = rings[r];
-    const r1 = rings[r + 1];
-    const p0Zero = r0.rx === 0 && r0.ry === 0;
-    const p1Zero = r1.rx === 0 && r1.ry === 0;
-    for (let i = 0; i < N; i++) {
-      const next = (i + 1) % N;
-      if (p0Zero) {
-        pushTri(ringPoint(r0, 0), ringPoint(r1, next), ringPoint(r1, i));
-      } else if (p1Zero) {
-        pushTri(ringPoint(r0, i), ringPoint(r0, next), ringPoint(r1, 0));
-      } else {
-        const a0 = ringPoint(r0, i);
-        const b0 = ringPoint(r0, next);
-        const a1 = ringPoint(r1, i);
-        const b1 = ringPoint(r1, next);
-        pushTri(a0, b0, b1);
-        pushTri(a0, b1, a1);
+  // 1. Flat diamond-cushion front table + deep back culet plane (2 planes)
+  add(0, 0, 1, 0.44);
+  add(0, 0, -1, 0.72);
+
+  // 2. Four primary diamond girdle sides at 45° diagonals (slightly elongated vertically) (4 planes)
+  for (const sx of [-1, 1]) {
+    for (const sy of [-1, 1]) {
+      add(sx * 0.76, sy * 0.65, 0, 0.72);
+    }
+  }
+
+  // 3. Four cushion corner girdle chamfers (4 planes)
+  add(1, 0, 0, 0.80);
+  add(-1, 0, 0, 0.80);
+  add(0, 1, 0, 0.94);
+  add(0, -1, 0, 0.94);
+
+  // 4. Four primary crown bezel facets (45° diagonals tilted toward front table) (4 planes)
+  for (const sx of [-1, 1]) {
+    for (const sy of [-1, 1]) {
+      add(sx * 0.60, sy * 0.51, 0.61, 0.62);
+    }
+  }
+
+  // 5. Four upper crown step / star facets (steeper angle framing the broad flat table) (4 planes)
+  for (const sx of [-1, 1]) {
+    for (const sy of [-1, 1]) {
+      add(sx * 0.34, sy * 0.29, 0.89, 0.515);
+    }
+  }
+
+  // 6. Four corner crown chamfer facets (0°/90°/180°/270°) (4 planes)
+  add(0.68, 0, 0.73, 0.68);
+  add(-0.68, 0, 0.73, 0.68);
+  add(0, 0.62, 0.78, 0.73);
+  add(0, -0.62, 0.78, 0.73);
+
+  // 7. Four main deep pavilion facets (creating razor-sharp total internal reflection!) (4 planes)
+  for (const sx of [-1, 1]) {
+    for (const sy of [-1, 1]) {
+      add(sx * 0.62, sy * 0.53, -0.57, 0.67);
+    }
+  }
+
+  // 8. Four corner pavilion facets (4 planes)
+  add(0.73, 0, -0.68, 0.74);
+  add(-0.73, 0, -0.68, 0.74);
+  add(0, 0.66, -0.75, 0.79);
+  add(0, -0.66, -0.75, 0.79);
+
+  return raw;
+}
+
+/** Sutherland-Hodgman half-space polygon clipper to build the exact watertight convex mesh. */
+function buildConvexGeometryFromPlanes(planes) {
+  const positions = [];
+  const normals = [];
+  const EPS = 1e-5;
+
+  for (let i = 0; i < planes.length; i++) {
+    const pi = planes[i];
+    const n = new THREE.Vector3(pi.x, pi.y, pi.z);
+    const ref = Math.abs(n.y) < 0.9 ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(1, 0, 0);
+    const u = new THREE.Vector3().crossVectors(ref, n).normalize();
+    const v = new THREE.Vector3().crossVectors(n, u).normalize();
+    const center = n.clone().multiplyScalar(pi.w);
+    const R = 4.0;
+
+    let poly = [
+      center.clone().addScaledVector(u, -R).addScaledVector(v, -R),
+      center.clone().addScaledVector(u, R).addScaledVector(v, -R),
+      center.clone().addScaledVector(u, R).addScaledVector(v, R),
+      center.clone().addScaledVector(u, -R).addScaledVector(v, R),
+    ];
+
+    for (let j = 0; j < planes.length; j++) {
+      if (i === j || poly.length < 3) continue;
+      const pj = planes[j];
+      const nj = new THREE.Vector3(pj.x, pj.y, pj.z);
+      const dj = pj.w;
+      const nextPoly = [];
+
+      for (let k = 0; k < poly.length; k++) {
+        const a = poly[k];
+        const b = poly[(k + 1) % poly.length];
+        const da = a.dot(nj) - dj;
+        const db = b.dot(nj) - dj;
+        const aIn = da <= EPS;
+        const bIn = db <= EPS;
+        if (aIn) nextPoly.push(a);
+        if (aIn !== bIn) {
+          const t = da / (da - db);
+          nextPoly.push(a.clone().lerp(b, clamp(t, 0, 1)));
+        }
       }
+      poly = nextPoly;
+    }
+
+    if (poly.length < 3) continue;
+
+    // Verify outward CCW winding relative to plane normal n
+    const e1 = poly[1].clone().sub(poly[0]);
+    const e2 = poly[2].clone().sub(poly[0]);
+    if (new THREE.Vector3().crossVectors(e1, e2).dot(n) < 0) {
+      poly.reverse();
+    }
+
+    for (let k = 1; k < poly.length - 1; k++) {
+      const a = poly[0];
+      const b = poly[k];
+      const c = poly[k + 1];
+      positions.push(a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z);
+      normals.push(n.x, n.y, n.z, n.x, n.y, n.z, n.x, n.y, n.z);
     }
   }
 
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-  geo.computeVertexNormals();
+  geo.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
   return geo;
 }
 
 /**
- * Sculpted frosted cyan-glass wave laminate matching lucid_hero_neural_light.jpg.
- * Smooth 112-step double-S architectural contour with lushly rounded frosted optical bevels.
+ * Custom GLSL multi-bounce internal raytraced sapphire shader.
+ * Performs exact 5-bounce internal Snell refraction + total internal reflection across all 30 planes
+ * with physical sapphire dispersion (IOR 1.758 / 1.770 / 1.786) and Beer-Lambert royal cobalt absorption.
  */
-function createSculptedGlassFinGeometry({ side = -1, height = 3.72, depth = 0.90, thickness = 0.070, bow = 0.52, rank = 0 }) {
-  const steps = 112;
-  const halfH = height * 0.5;
-  const leftPts = [];
-  const rightPts = [];
+function createRaytracedSapphireMaterial(planes) {
+  const vertexShader = /* glsl */ `
+    varying vec3 vLocalPos;
+    varying vec3 vLocalNormal;
+    varying vec3 vWorldPos;
+    varying vec3 vWorldNormal;
 
-  for (let i = 0; i <= steps; i++) {
-    const u = i / steps;
-    const y = -halfH + u * height;
-
-    // Graceful double-S wave sweep
-    const sharedS =
-      Math.sin(u * Math.PI * 2.05 - 0.32) * 0.23 -
-      Math.sin(u * Math.PI) * 0.12;
-
-    // Smooth vesica cradle hugging the upper-mid sapphire cavity (u ≈ 0.60)
-    const dGem = (u - 0.60) / 0.24;
-    const gemCradle = Math.exp(-dGem * dGem) * bow * side;
-
-    // Grounded architectural base flare
-    const dFoot = (u - 0.12) / 0.19;
-    const footSplay = Math.exp(-dFoot * dFoot) * 0.18 * side;
-
-    const spineX = sharedS + gemCradle + footSplay;
-    const w = thickness * (0.88 + 0.20 * Math.exp(-dGem * dGem));
-
-    leftPts.push([spineX - w * 0.5, y]);
-    rightPts.push([spineX + w * 0.5, y]);
-  }
-
-  const shape = new THREE.Shape();
-  shape.moveTo(leftPts[0][0], leftPts[0][1]);
-  for (let i = 1; i <= steps; i++) shape.lineTo(leftPts[i][0], leftPts[i][1]);
-  shape.lineTo(rightPts[steps][0], rightPts[steps][1]);
-  for (let i = steps - 1; i >= 0; i--) shape.lineTo(rightPts[i][0], rightPts[i][1]);
-  shape.closePath();
-
-  const geo = new THREE.ExtrudeGeometry(shape, {
-    depth,
-    bevelEnabled: true,
-    bevelThickness: 0.034,
-    bevelSize: 0.026,
-    bevelSegments: 10,
-    curveSegments: 28,
-  });
-  geo.translate(0, 0, -depth * 0.5);
-
-  // Silky satin ice-white crown fading to sea-glass aqua near the lower curves & inner sapphire cavity
-  const pos = geo.attributes.position;
-  const colors = new Float32Array(pos.count * 3);
-  const cTop = new THREE.Color(rank === 0 ? 0xa4daf6 : rank <= 2 ? 0xc8e7f8 : 0xe4f3fb);
-  const cMid = new THREE.Color(rank === 0 ? 0x1688ee : rank === 1 ? 0x4bc0f2 : rank === 2 ? 0x7fd8f6 : 0xb2e6fa);
-  const cBot = new THREE.Color(rank === 0 ? 0x26b6ea : rank <= 2 ? 0x54cce9 : 0x8cdcf4);
-  const tmp = new THREE.Color();
-
-  for (let i = 0; i < pos.count; i++) {
-    const py = pos.getY(i);
-    const v = clamp((py + halfH) / height, 0, 1);
-    if (v < 0.58) {
-      tmp.copy(cBot).lerp(cMid, smoothstep(v / 0.58));
-    } else {
-      tmp.copy(cMid).lerp(cTop, smoothstep((v - 0.58) / 0.42));
+    void main() {
+      vLocalPos = position;
+      vLocalNormal = normalize(normal);
+      vec4 wp = modelMatrix * vec4(position, 1.0);
+      vWorldPos = wp.xyz;
+      vWorldNormal = normalize(mat3(modelMatrix) * normal);
+      gl_Position = projectionMatrix * viewMatrix * wp;
     }
-    colors[i * 3] = tmp.r;
-    colors[i * 3 + 1] = tmp.g;
-    colors[i * 3 + 2] = tmp.b;
-  }
-  geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-  geo.computeVertexNormals();
-  return geo;
-}
+  `;
 
-/** Studio floor contact occlusion shadow + soft blue-cyan caustic pool. */
-function createCausticShadowTexture() {
-  const size = 512;
-  const canvas = document.createElement('canvas');
-  canvas.width = size;
-  canvas.height = size;
-  const ctx = canvas.getContext('2d');
+  const fragmentShader = /* glsl */ `
+    precision highp float;
 
-  const occ = ctx.createRadialGradient(size * 0.54, size * 0.52, 22, size * 0.54, size * 0.52, size * 0.46);
-  occ.addColorStop(0.0, 'rgba(18, 42, 86, 0.20)');
-  occ.addColorStop(0.36, 'rgba(24, 54, 104, 0.10)');
-  occ.addColorStop(0.72, 'rgba(30, 68, 122, 0.03)');
-  occ.addColorStop(1.0, 'rgba(30, 68, 122, 0.0)');
-  ctx.fillStyle = occ;
-  ctx.fillRect(0, 0, size, size);
+    #define N_PLANES ${NUM_SAPPHIRE_PLANES}
+    uniform vec4 uPlanes[N_PLANES];
+    uniform vec3 uKeyDir;
+    uniform float uBoost;
+    uniform float uPulse;
+    uniform mat3 uWorldFromLocal;
 
-  ctx.globalCompositeOperation = 'lighter';
-  const caustic = ctx.createRadialGradient(size * 0.48, size * 0.50, 8, size * 0.48, size * 0.50, size * 0.28);
-  caustic.addColorStop(0.0, 'rgba(28, 168, 255, 0.28)');
-  caustic.addColorStop(0.45, 'rgba(0, 202, 240, 0.14)');
-  caustic.addColorStop(1.0, 'rgba(0, 202, 240, 0.0)');
-  ctx.fillStyle = caustic;
-  ctx.fillRect(0, 0, size, size);
+    varying vec3 vLocalPos;
+    varying vec3 vLocalNormal;
+    varying vec3 vWorldPos;
+    varying vec3 vWorldNormal;
 
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
-}
+    // Photographic HDR studio lighting dome sampled by internal & external sapphire rays.
+    // Built with crisp white studio softboxes, glacial cyan bounce strips, and deep midnight optical flags
+    // so every lapidary facet contrasts dramatically between midnight indigo, royal cobalt, and cyan fire.
+    vec3 sampleStudioEnv(vec3 dir) {
+      vec3 d = normalize(dir);
+      float y = d.y;
+      float az = atan(d.x, d.z); // -pi..pi
 
-/** Beveled frosted-glass memory shard prism (reactive floating context elements). */
-function createMemoryPrismGeometry() {
-  const shape = new THREE.Shape();
-  const w = 0.27;
-  const h = 0.16;
-  const r = 0.038;
-  shape.moveTo(-w / 2 + r, -h / 2);
-  shape.lineTo(w / 2 - r, -h / 2);
-  shape.quadraticCurveTo(w / 2, -h / 2, w / 2, -h / 2 + r);
-  shape.lineTo(w / 2, h / 2 - r);
-  shape.quadraticCurveTo(w / 2, h / 2, w / 2 - r, h / 2);
-  shape.lineTo(-w / 2 + r, h / 2);
-  shape.quadraticCurveTo(-w / 2, h / 2, -w / 2, h / 2 - r);
-  shape.lineTo(-w / 2, -h / 2 + r);
-  shape.quadraticCurveTo(-w / 2, -h / 2, -w / 2 + r, -h / 2);
+      // Cool studio cyclorama base (rich royal-cobalt depth — zero violet/warm contamination)
+      vec3 zenith = vec3(0.90, 0.96, 1.00);
+      vec3 horizon = vec3(0.08, 0.28, 0.84);
+      vec3 nadir = vec3(0.02, 0.09, 0.42);
+      vec3 col = y > 0.0
+        ? mix(horizon, zenith, pow(y, 0.72))
+        : mix(horizon, nadir, pow(-y, 0.58));
 
-  const geo = new THREE.ExtrudeGeometry(shape, {
-    depth: 0.072,
-    bevelEnabled: true,
-    bevelThickness: 0.018,
-    bevelSize: 0.016,
-    bevelSegments: 5,
+      // High-contrast dark studio flags (the secret of jewel-grade sapphire depth!)
+      float flag1 = smoothstep(0.18, 0.04, abs(az - 0.72)) * smoothstep(-0.65, 0.55, y);
+      float flag2 = smoothstep(0.22, 0.05, abs(az + 1.15)) * smoothstep(-0.75, 0.60, y);
+      float flag3 = smoothstep(0.24, 0.06, abs(abs(az) - 2.45));
+      float darkMask = clamp(flag1 + flag2 + flag3, 0.0, 0.92);
+      col *= (1.0 - darkMask * 0.92);
+
+      // Overhead broad studio softbox (crisp white specular)
+      float topBox = smoothstep(0.58, 0.92, d.y) * smoothstep(0.65, 0.15, abs(d.x));
+      col += vec3(2.3, 2.55, 2.8) * topBox;
+
+      // Cursor-steered photographic key softbox strip (sweeps live internal fire across facets!)
+      float keyAlign = max(dot(d, normalize(uKeyDir)), 0.0);
+      col += vec3(1.5, 2.25, 2.95) * pow(keyAlign, 22.0) * (1.2 + uBoost * 0.45);
+      col += vec3(0.18, 0.72, 1.35) * pow(keyAlign, 4.5) * 0.65;
+
+      // Lower-right glacial cyan optical caustic reflector (matches the bright cyan bevel glow in hero photo)
+      vec3 cyanDir = normalize(vec3(0.68, -0.32, 0.66));
+      float cyanAlign = max(dot(d, cyanDir), 0.0);
+      col += vec3(0.35, 1.95, 2.75) * pow(cyanAlign, 12.0) * 1.45;
+      col += vec3(0.05, 0.55, 1.25) * pow(cyanAlign, 3.0) * 0.55;
+
+      // Left-rear icy studio rim strip
+      vec3 rimDir = normalize(vec3(-0.78, 0.36, 0.50));
+      float rimAlign = max(dot(d, rimDir), 0.0);
+      col += vec3(0.75, 1.75, 2.60) * pow(rimAlign, 16.0) * 1.2;
+
+      return col;
+    }
+
+    float fresnelSchlick(float cosTheta, float f0) {
+      return f0 + (1.0 - f0) * pow(clamp(1.0 - cosTheta, 0.0, 1.0), 5.0);
+    }
+
+    // Analytic raytrace of a single wavelength through the 30-plane convex sapphire polyhedron
+    float traceSapphireChannel(vec3 startPos, vec3 enterRay, float ior, float absorbCoeff, int channelIdx) {
+      vec3 p = startPos;
+      vec3 r = enterRay;
+      float totalDist = 0.0;
+      float throughput = 1.0;
+      float lightOut = 0.0;
+
+      for (int bounce = 0; bounce < 5; bounce++) {
+        float tMin = 1e6;
+        vec3 hitN = vec3(0.0, 0.0, 1.0);
+
+        for (int i = 0; i < N_PLANES; i++) {
+          vec4 pl = uPlanes[i];
+          float denom = dot(r, pl.xyz);
+          if (denom > 1e-4) {
+            float t = (pl.w - dot(p, pl.xyz)) / denom;
+            if (t > 1e-4 && t < tMin) {
+              tMin = t;
+              hitN = pl.xyz;
+            }
+          }
+        }
+
+        if (tMin > 1e5) break;
+
+        p += r * tMin;
+        totalDist += tMin;
+
+        // Beer-Lambert optical absorption inside royal sapphire crystal
+        float atten = exp(-totalDist * absorbCoeff);
+
+        // Refract exiting from sapphire (ior) -> air (1.0); inward normal is -hitN
+        vec3 exitRay = refract(r, -hitN, ior);
+        float cosIn = clamp(abs(dot(r, hitN)), 0.0, 1.0);
+
+        if (dot(exitRay, exitRay) < 1e-5) {
+          // Total Internal Reflection (creates true diamond/sapphire internal brilliance!)
+          r = reflect(r, -hitN);
+          p -= hitN * 0.0015;
+          throughput *= 0.94;
+        } else {
+          float fExit = fresnelSchlick(cosIn, 0.078);
+          vec3 worldExit = normalize(uWorldFromLocal * exitRay);
+          vec3 env = sampleStudioEnv(worldExit);
+          float envCh = (channelIdx == 0) ? env.r : ((channelIdx == 1) ? env.g : env.b);
+          lightOut += throughput * (1.0 - fExit) * atten * envCh;
+
+          // Remaining fraction reflects internally for deeper facet fire
+          r = reflect(r, -hitN);
+          p -= hitN * 0.0015;
+          throughput *= fExit * 0.92;
+          if (throughput < 0.03) break;
+        }
+      }
+
+      // Deep internal sapphire scattering floor so ultra-deep paths stay rich midnight royal cobalt, never black
+      float coreFloor = (channelIdx == 0) ? 0.015 : ((channelIdx == 1) ? 0.085 : 0.42);
+      lightOut += throughput * coreFloor * exp(-totalDist * absorbCoeff * 0.35);
+      return lightOut;
+    }
+
+    vec3 acesToneMap(vec3 x) {
+      const float a = 2.51;
+      const float b = 0.03;
+      const float c = 2.43;
+      const float d = 0.59;
+      const float e = 0.14;
+      return clamp((x * (a * x + b)) / (x * (c * x + d) + e), 0.0, 1.0);
+    }
+
+    void main() {
+      vec3 Nworld = normalize(vWorldNormal);
+      vec3 Nlocal = normalize(vLocalNormal);
+      vec3 Vworld = normalize(cameraPosition - vWorldPos);
+      vec3 Iworld = -Vworld;
+
+      // Transform incoming view ray into local crystal space
+      mat3 localFromWorld = transpose(uWorldFromLocal);
+      vec3 Ilocal = normalize(localFromWorld * Iworld);
+
+      // Ensure normal faces viewer
+      if (dot(Nlocal, -Ilocal) < 0.0) {
+        Nlocal = -Nlocal;
+        Nworld = -Nworld;
+      }
+
+      float cosTheta = clamp(dot(Nworld, Vworld), 0.0, 1.0);
+      float F = fresnelSchlick(cosTheta, 0.078); // Physical sapphire F0 for IOR 1.77
+
+      // Crisp external mirror reflection off the cut crystal facet
+      vec3 Rworld = reflect(Iworld, Nworld);
+      vec3 extRefl = sampleStudioEnv(Rworld) * vec3(0.86, 0.96, 1.06);
+
+      // Physical sapphire RGB chromatic dispersion & Beer-Lambert royal cobalt absorption
+      // Rich R+G absorption with crisp B transmittance yields velvet royal sapphire + cyan internal fire
+      vec3 absorb = vec3(3.65, 1.68, 0.14) * (1.0 - uPulse * 0.20);
+      vec3 startP = vLocalPos - Nlocal * 0.002;
+
+      vec3 rR = refract(Ilocal, Nlocal, 1.0 / 1.756);
+      vec3 rG = refract(Ilocal, Nlocal, 1.0 / 1.770);
+      vec3 rB = refract(Ilocal, Nlocal, 1.0 / 1.788);
+
+      vec3 internalFire = vec3(
+        traceSapphireChannel(startP, rR, 1.756, absorb.r, 0),
+        traceSapphireChannel(startP, rG, 1.770, absorb.g, 1),
+        traceSapphireChannel(startP, rB, 1.788, absorb.b, 2)
+      );
+
+      // Subtle internal luminescence uplift during hover/Sleep
+      internalFire *= (1.18 + uBoost * 0.25 + uPulse * 0.35);
+      internalFire += vec3(0.0, 0.04, 0.18) * (0.28 + uPulse * 0.45);
+
+      // Combine external facet specular reflection + multi-bounce internal crystal refraction
+      vec3 hdr = mix(internalFire, extRefl, F * 0.88);
+      // Crisp micro-bevel facet sheen along grazing edges
+      hdr += vec3(0.12, 0.62, 1.05) * pow(1.0 - cosTheta, 4.2) * 0.34;
+
+      vec3 mapped = acesToneMap(hdr * 0.96);
+      // Convert linear -> sRGB to match WebGL outputColorSpace
+      vec3 srgb = pow(mapped, vec3(1.0 / 2.2));
+      gl_FragColor = vec4(srgb, 1.0);
+    }
+  `;
+
+  return new THREE.ShaderMaterial({
+    uniforms: {
+      uPlanes: { value: planes },
+      uKeyDir: { value: new THREE.Vector3(-0.45, 0.62, 0.65).normalize() },
+      uBoost: { value: 0.0 },
+      uPulse: { value: 0.0 },
+      uWorldFromLocal: { value: new THREE.Matrix3() },
+    },
+    vertexShader,
+    fragmentShader,
+    side: THREE.FrontSide,
+    transparent: false, // Opaque so Three.js's transmission pass physically refracts this sapphire through the frosted glass ribs!
   });
-  geo.translate(0, 0, -0.036);
+}
+
+// ===========================================================================
+// 2. SILKY ROUNDED-EDGE FROSTED SEA-GLASS WAVE LAMINATES
+// ===========================================================================
+
+/**
+ * Generates a swept stadium (softly rounded capsule cross-section) architectural glass ribbon
+ * tracing the exact graceful double-S wave silhouette of lucid_hero_neural_light.jpg.
+ * Smooth continuous vertex normals around every rounded bevel give creamy frosted-glass softness.
+ */
+function createSilkyGlassRibbonGeometry({ controlPoints, thickness = 0.068, depth = 0.72, rank = 0, side = -1 }) {
+  const curve = new THREE.CatmullRomCurve3(
+    controlPoints.map(([x, y]) => new THREE.Vector3(x, y, 0)),
+    false,
+    'centripetal',
+    0.5
+  );
+
+  const lengthSteps = 104;
+  // Build a smooth 20-point rounded-rectangle (stadium) cross-section in local (tangent-perp X, Z)
+  const crossPts = [];
+  const halfT = thickness * 0.5;
+  const halfD = depth * 0.5;
+  const r = Math.min(halfT * 0.94, 0.032);
+  const innerD = Math.max(0.01, halfD - r);
+  const segsPerArc = 9;
+  // Front rounded edge (+Z)
+  for (let i = 0; i <= segsPerArc; i++) {
+    const a = -Math.PI * 0.5 + (i / segsPerArc) * Math.PI;
+    crossPts.push([Math.sin(a) * r, innerD + Math.cos(a) * r]);
+  }
+  // Back rounded edge (-Z)
+  for (let i = 0; i <= segsPerArc; i++) {
+    const a = Math.PI * 0.5 + (i / segsPerArc) * Math.PI;
+    crossPts.push([Math.sin(a) * r, -innerD + Math.cos(a) * r]);
+  }
+  const ringCount = crossPts.length;
+
+  const positions = [];
+  const colors = [];
+  const indices = [];
+
+  // Reference sapphire heart location in root space for natural royal-blue internal glass bleed
+  const gemCenter = new THREE.Vector2(0.06, 0.34);
+
+  // Studio sea-glass color palette matching lucid_hero_neural_light.jpg
+  const cTopFrost = new THREE.Color(rank === 0 ? 0xaadbf5 : rank === 1 ? 0xc5e6f7 : rank <= 3 ? 0xd9eef9 : 0xe8f4fb);
+  const cSeaMid = new THREE.Color(rank === 0 ? 0x1e8ce8 : rank === 1 ? 0x4dbef0 : rank === 2 ? 0x7fd6f4 : 0xaee3f8);
+  const cBotAqua = new THREE.Color(rank === 0 ? 0x26b4e6 : rank <= 2 ? 0x56cce9 : 0x8cdcf2);
+  const cSapphireBleed = new THREE.Color(0x0952e8);
+  const tmpCol = new THREE.Color();
+
+  const rings = [];
+  for (let i = 0; i <= lengthSteps; i++) {
+    const u = i / lengthSteps;
+    const p = curve.getPoint(u);
+    const tang = curve.getTangent(u).normalize();
+    // Outward planar normal perpendicular to tangent in XY plane, blended smoothly to horizontal at flat ends
+    const endFlat = Math.max(
+      1 - smoothstep(clamp(u / 0.10, 0, 1)),
+      1 - smoothstep(clamp((1 - u) / 0.10, 0, 1))
+    );
+    const perpX = new THREE.Vector3(tang.y, -tang.x, 0)
+      .normalize()
+      .lerp(new THREE.Vector3(1, 0, 0), endFlat)
+      .normalize();
+    const endTaper =
+      u < 0.02 ? 0.92 + 0.08 * (u / 0.02) :
+      u > 0.98 ? 0.92 + 0.08 * ((1 - u) / 0.02) : 1.0;
+
+    const ringStart = positions.length / 3;
+    rings.push(ringStart);
+
+    for (let j = 0; j < ringCount; j++) {
+      const [cx, cz] = crossPts[j];
+      const wx = p.x + perpX.x * (cx * endTaper);
+      const wy = p.y + perpX.y * (cx * endTaper);
+      const wz = cz * endTaper;
+      positions.push(wx, wy, wz);
+
+      // Compute frosted sea-glass tint + authentic sapphire blue internal light bleed near the gemstone
+      if (u < 0.56) {
+        tmpCol.copy(cBotAqua).lerp(cSeaMid, smoothstep(u / 0.56));
+      } else {
+        tmpCol.copy(cSeaMid).lerp(cTopFrost, smoothstep((u - 0.56) / 0.44));
+      }
+
+      // Innermost laminates pick up deep translucent cobalt glow around the sapphire cavity
+      const dGem = Math.hypot(wx - gemCenter.x, (wy - gemCenter.y) * 0.88);
+      const bleed = Math.exp(-dGem * dGem * 2.1) * (rank === 0 ? 0.82 : rank === 1 ? 0.48 : rank === 2 ? 0.22 : 0.08);
+      tmpCol.lerp(cSapphireBleed, clamp(bleed, 0, 0.85));
+
+      // Silky bright frost rim on outer front beveled edge
+      const frontEdge = smoothstep(clamp((wz / halfD - 0.55) / 0.45, 0, 1));
+      tmpCol.lerp(new THREE.Color(0xf2f9fd), frontEdge * (rank === 0 ? 0.18 : 0.34));
+
+      colors.push(tmpCol.r, tmpCol.g, tmpCol.b);
+    }
+  }
+
+  // Stitch cylindrical sweep strips
+  for (let i = 0; i < lengthSteps; i++) {
+    const r0 = rings[i];
+    const r1 = rings[i + 1];
+    for (let j = 0; j < ringCount; j++) {
+      const jn = (j + 1) % ringCount;
+      const a = r0 + j;
+      const b = r0 + jn;
+      const c = r1 + jn;
+      const d = r1 + j;
+      indices.push(a, d, c, a, c, b);
+    }
+  }
+
+  // Cap bottom (u = 0) and top (u = 1) smoothly
+  const addCap = (ringIdx, atTop) => {
+    const start = rings[ringIdx];
+    let cx = 0, cy = 0, cz = 0;
+    for (let j = 0; j < ringCount; j++) {
+      cx += positions[(start + j) * 3];
+      cy += positions[(start + j) * 3 + 1];
+      cz += positions[(start + j) * 3 + 2];
+    }
+    cx /= ringCount;
+    cy /= ringCount;
+    cz /= ringCount;
+    const centerIdx = positions.length / 3;
+    positions.push(cx, cy + (atTop ? 0.008 : -0.008), cz);
+    const baseCol = atTop ? cTopFrost : cBotAqua;
+    colors.push(baseCol.r, baseCol.g, baseCol.b);
+
+    for (let j = 0; j < ringCount; j++) {
+      const jn = (j + 1) % ringCount;
+      if (atTop) {
+        indices.push(centerIdx, start + j, start + jn);
+      } else {
+        indices.push(centerIdx, start + jn, start + j);
+      }
+    }
+  };
+  addCap(0, false);
+  addCap(lengthSteps, true);
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+  geo.setIndex(indices);
   geo.computeVertexNormals();
   return geo;
 }
+
+/** Reactive studio floor caustic & soft contact shadow shader (shifts live with crystal rotation & pulse). */
+function createReactiveFloorMaterial() {
+  return new THREE.ShaderMaterial({
+    uniforms: {
+      uShift: { value: new THREE.Vector2(0, 0) },
+      uPulse: { value: 0 },
+      uOpacity: { value: 0.92 },
+    },
+    vertexShader: /* glsl */ `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      precision mediump float;
+      uniform vec2 uShift;
+      uniform float uPulse;
+      uniform float uOpacity;
+      varying vec2 vUv;
+
+      void main() {
+        vec2 p = (vUv - 0.5) * 2.0;
+
+        // Soft studio occlusion shadow trailing down-right beneath the two glass feet
+        vec2 shPos = p - vec2(0.14, 0.04);
+        float occ = exp(-dot(shPos * vec2(1.15, 1.8), shPos * vec2(1.15, 1.8)) * 2.2) * 0.18;
+
+        // Focused two-foot contact shadows under left and right laminated bases
+        float footL = exp(-dot((p - vec2(-0.18, 0.02)) * vec2(2.6, 3.2), (p - vec2(-0.18, 0.02)) * vec2(2.6, 3.2)) * 2.4) * 0.18;
+        float footR = exp(-dot((p - vec2( 0.24, -0.02)) * vec2(2.8, 3.4), (p - vec2( 0.24, -0.02)) * vec2(2.8, 3.4)) * 2.4) * 0.16;
+
+        // Live sapphire-cyan caustic pool refracted onto the studio surface
+        vec2 cPos = p - vec2(-0.02, 0.02) - uShift * 0.16;
+        float r2 = dot(cPos * vec2(1.4, 2.2), cPos * vec2(1.4, 2.2));
+        float caustic = exp(-r2 * 4.2) * (0.28 + uPulse * 0.18);
+        float causticRing = exp(-pow(sqrt(r2) - 0.34, 2.0) * 34.0) * (0.14 + uPulse * 0.16);
+
+        vec3 shadowCol = vec3(0.08, 0.20, 0.44);
+        vec3 causticCol = vec3(0.06, 0.62, 0.96);
+
+        float alpha = clamp(occ + footL + footR + caustic * 0.72 + causticRing * 0.65, 0.0, 0.85) * uOpacity;
+        vec3 col = mix(shadowCol, causticCol, clamp((caustic + causticRing) * 2.2, 0.0, 1.0));
+        gl_FragColor = vec4(col, alpha);
+      }
+    `,
+    transparent: true,
+    depthWrite: false,
+  });
+}
+
+// ===========================================================================
+// 3. MAIN SCENE ORCHESTRATOR
+// ===========================================================================
 
 export function initLucidScene(canvas, { onReady, onInteract } = {}) {
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -333,285 +686,191 @@ export function initLucidScene(canvas, { onReady, onInteract } = {}) {
 
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.08;
+  renderer.toneMappingExposure = 1.06;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
 
   const scene = new THREE.Scene();
   scene.background = buildStudioBackdropTexture();
-  scene.environment = buildPhotographicStudioEnv(renderer);
+  scene.environment = buildStudioEnv(renderer);
 
-  const camera = new THREE.PerspectiveCamera(29, window.innerWidth / window.innerHeight, 0.1, 80);
-  camera.position.set(0, 0.10, 9.8);
+  const camera = new THREE.PerspectiveCamera(28, window.innerWidth / window.innerHeight, 0.1, 80);
+  camera.position.set(0, 0.08, 9.8);
 
-  // Studio optical lighting rig (cool pure cobalt & cyan wavelengths — prevents ACES violet shift!)
-  const hemi = new THREE.HemisphereLight(0xf6fbff, 0x0b42a8, 0.88);
+  // Studio photography lighting rig for the frosted sea-glass laminates
+  const hemi = new THREE.HemisphereLight(0xf8fbff, 0x124cb0, 0.92);
   scene.add(hemi);
 
-  const keyLight = new THREE.DirectionalLight(0xf8fcff, 2.35);
-  keyLight.position.set(-4.8, 7.6, 6.4);
+  const keyLight = new THREE.DirectionalLight(0xffffff, 2.35);
+  keyLight.position.set(-5.0, 7.6, 6.4);
   scene.add(keyLight);
 
-  const cyanRim = new THREE.DirectionalLight(0x40e6ff, 2.25);
-  cyanRim.position.set(6.4, 2.0, 4.8);
+  const cyanRim = new THREE.DirectionalLight(0x4be8ff, 1.95);
+  cyanRim.position.set(6.4, 2.0, 4.6);
   scene.add(cyanRim);
 
-  const deepSapphireBack = new THREE.DirectionalLight(0x0066eb, 2.1);
-  deepSapphireBack.position.set(1.5, -3.5, -5.5);
-  scene.add(deepSapphireBack);
+  const backFill = new THREE.DirectionalLight(0x0a5ee8, 1.8);
+  backFill.position.set(1.2, -3.2, -5.8);
+  scene.add(backFill);
 
-  // Cursor-tracked directional specular glint light (broad & crisp across planar facets, never a round hot blob)
-  const cursorDirLight = new THREE.DirectionalLight(0x8cecff, 1.55);
-  cursorDirLight.position.set(3.2, 2.4, 5.5);
-  scene.add(cursorDirLight);
-
-  // Cool blue-cyan internal core radiance spilling onto inner frosted glass laminates (green channel avoids purple!)
-  const coreGlow = new THREE.PointLight(0x0088ff, 4.2, 6.2, 1.6);
-  coreGlow.position.set(0, 0.36, 0.45);
-  scene.add(coreGlow);
+  const internalCoreLight = new THREE.PointLight(0x0080ff, 3.6, 5.2, 1.7);
+  internalCoreLight.position.set(0.06, 0.34, -0.15);
+  scene.add(internalCoreLight);
 
   const root = new THREE.Group();
   scene.add(root);
 
   // =========================================================================
-  // 1. HIGH-RES DUAL-LAYER LAPIDARY ROYAL SAPPHIRE (pure royal cobalt + cyan fire)
+  // A. RAYTRACED MULTI-BOUNCE LAPIDARY ROYAL SAPPHIRE
   // =========================================================================
+  const planes = createLapidaryPlanes();
+  const sapphireGeo = buildConvexGeometryFromPlanes(planes);
+  const sapphireMat = createRaytracedSapphireMaterial(planes);
+  const sapphireMesh = new THREE.Mesh(sapphireGeo, sapphireMat);
+
   const gemGroup = new THREE.Group();
-  gemGroup.position.set(0.02, 0.38, 0.06);
-  gemGroup.rotation.z = 0.24; // Subtle sculptural diamond-lozenge tilt matching hero still
+  gemGroup.position.set(0.06, 0.34, 0.02);
+  gemGroup.add(sapphireMesh);
   root.add(gemGroup);
 
-  // Opaque deep-cobalt crystal heart (refracted physically through outer sapphire shell)
-  const innerSapphireGeo = createLapidarySapphireGeometry(0.75);
-  const innerSapphireMat = new THREE.MeshPhysicalMaterial({
-    color: new THREE.Color(0x0036b8),
-    emissive: new THREE.Color(0x001f73),
-    emissiveIntensity: 0.42,
-    metalness: 0.46,
-    roughness: 0.075,
-    clearcoat: 1.0,
-    clearcoatRoughness: 0.03,
-    envMapIntensity: 2.2,
-    flatShading: true,
-  });
-  const innerSapphire = new THREE.Mesh(innerSapphireGeo, innerSapphireMat);
-  gemGroup.add(innerSapphire);
-
-  // Outer crystal-clear refractive sapphire shell (IOR 1.77 + dispersion + razor planar facets)
-  const outerSapphireGeo = createLapidarySapphireGeometry(0.91);
-  const outerSapphireMat = new THREE.MeshPhysicalMaterial({
-    color: new THREE.Color(0x005df2),
-    emissive: new THREE.Color(0x00195c),
-    emissiveIntensity: 0.14,
-    metalness: 0.04,
-    roughness: 0.022,
-    ior: 1.77,
-    reflectivity: 1.0,
-    transmission: 0.78,
-    thickness: 2.7,
-    attenuationColor: new THREE.Color(0x002d9e),
-    attenuationDistance: 0.72,
-    clearcoat: 1.0,
-    clearcoatRoughness: 0.022,
-    specularIntensity: 1.0,
-    specularColor: new THREE.Color(0xc2f5ff),
-    envMapIntensity: 2.45,
-    flatShading: true,
-  });
-  if ('dispersion' in outerSapphireMat) {
-    outerSapphireMat.dispersion = 0.14;
-  }
-  const outerSapphire = new THREE.Mesh(outerSapphireGeo, outerSapphireMat);
-  gemGroup.add(outerSapphire);
-
   // =========================================================================
-  // 2. NINE SCULPTED FROSTED CYAN-GLASS WAVE LAMINATES
+  // B. NINE SILKY FROSTED SEA-GLASS WAVE LAMINATES (EXACT DOUBLE-S SILHOUETTE)
   // =========================================================================
   const finsGroup = new THREE.Group();
   root.add(finsGroup);
 
+  // Left 5 laminated glass ribbons — sweeping smoothly over the upper-left corner of the sapphire!
+  const leftBaseCurve = [
+    [-0.24, -1.78],
+    [-0.68, -1.16],
+    [-0.32, -0.44],
+    [-0.76,  0.38],
+    [-0.14,  1.18],
+    [-0.06,  1.78],
+  ];
+
+  // Right 4 laminated glass ribbons — hugging the right bevel of the sapphire with zero awkward canyon gap
+  const rightBaseCurve = [
+    [0.54, -1.78],
+    [0.24, -1.14],
+    [0.42, -0.42],
+    [0.86,  0.34],
+    [0.46,  1.18],
+    [0.54,  1.76],
+  ];
+
   const finSpecs = [
-    // Left stack (5 tightly laminated frosted sea-glass ribbons)
-    { side: -1, rank: 0, baseX: -0.44, baseZ:  0.16, bow: 0.46, height: 3.70, depth: 0.90, rough: 0.24, trans: 0.72, atten: 0x0668e0 },
-    { side: -1, rank: 1, baseX: -0.58, baseZ:  0.07, bow: 0.50, height: 3.64, depth: 0.85, rough: 0.30, trans: 0.78, atten: 0x22a2e8 },
-    { side: -1, rank: 2, baseX: -0.72, baseZ: -0.02, bow: 0.54, height: 3.58, depth: 0.80, rough: 0.36, trans: 0.82, atten: 0x52c2ec },
-    { side: -1, rank: 3, baseX: -0.86, baseZ: -0.11, bow: 0.58, height: 3.50, depth: 0.74, rough: 0.42, trans: 0.86, atten: 0x80d7f2 },
-    { side: -1, rank: 4, baseX: -1.00, baseZ: -0.20, bow: 0.62, height: 3.42, depth: 0.68, rough: 0.47, trans: 0.89, atten: 0xace4f7 },
-    // Right stack (4 tightly laminated frosted sea-glass ribbons)
-    { side:  1, rank: 0, baseX:  0.46, baseZ:  0.12, bow: 0.46, height: 3.66, depth: 0.88, rough: 0.26, trans: 0.74, atten: 0x107ee8 },
-    { side:  1, rank: 1, baseX:  0.60, baseZ:  0.02, bow: 0.50, height: 3.58, depth: 0.82, rough: 0.33, trans: 0.80, atten: 0x42b8ec },
-    { side:  1, rank: 2, baseX:  0.74, baseZ: -0.08, bow: 0.55, height: 3.50, depth: 0.75, rough: 0.40, trans: 0.85, atten: 0x76d2f2 },
-    { side:  1, rank: 3, baseX:  0.88, baseZ: -0.18, bow: 0.59, height: 3.40, depth: 0.68, rough: 0.46, trans: 0.89, atten: 0xa6e2f7 },
+    // Left stack (5 parallel translucent ribbons stepping cleanly back-left)
+    { side: -1, rank: 0, dx:  0.00, dz:  0.14, yScale: 1.00, depth: 0.78, rough: 0.28, trans: 0.72, atten: 0x0a64e2 },
+    { side: -1, rank: 1, dx: -0.11, dz:  0.04, yScale: 0.99, depth: 0.74, rough: 0.33, trans: 0.77, atten: 0x2aa4e8 },
+    { side: -1, rank: 2, dx: -0.22, dz: -0.06, yScale: 0.98, depth: 0.70, rough: 0.38, trans: 0.81, atten: 0x58c4ec },
+    { side: -1, rank: 3, dx: -0.33, dz: -0.16, yScale: 0.96, depth: 0.66, rough: 0.43, trans: 0.85, atten: 0x86d9f4 },
+    { side: -1, rank: 4, dx: -0.44, dz: -0.26, yScale: 0.94, depth: 0.62, rough: 0.48, trans: 0.88, atten: 0xb2e6f9 },
+    // Right stack (4 parallel translucent ribbons cradling the gemstone cleanly)
+    { side:  1, rank: 0, dx:  0.00, dz:  0.10, yScale: 0.99, depth: 0.76, rough: 0.30, trans: 0.74, atten: 0x1680e8 },
+    { side:  1, rank: 1, dx:  0.11, dz:  0.00, yScale: 0.97, depth: 0.71, rough: 0.36, trans: 0.79, atten: 0x48bbed },
+    { side:  1, rank: 2, dx:  0.22, dz: -0.10, yScale: 0.95, depth: 0.66, rough: 0.42, trans: 0.84, atten: 0x7ad4f3 },
+    { side:  1, rank: 3, dx:  0.33, dz: -0.20, yScale: 0.93, depth: 0.61, rough: 0.47, trans: 0.88, atten: 0xaae4f8 },
   ];
 
   const fins = finSpecs.map((spec) => {
-    const geo = createSculptedGlassFinGeometry({
-      side: spec.side,
-      height: spec.height,
+    const basePts = spec.side < 0 ? leftBaseCurve : rightBaseCurve;
+    const pts = basePts.map(([x, y]) => [x, y * spec.yScale]);
+    const geo = createSilkyGlassRibbonGeometry({
+      controlPoints: pts,
+      thickness: 0.068,
       depth: spec.depth,
-      thickness: 0.070,
-      bow: spec.bow,
       rank: spec.rank,
+      side: spec.side,
     });
     const mat = new THREE.MeshPhysicalMaterial({
       color: new THREE.Color(0xffffff),
       vertexColors: true,
       roughness: spec.rough,
       metalness: 0.0,
-      ior: 1.47,
+      ior: 1.46,
       transmission: spec.trans,
-      thickness: 0.88,
+      thickness: 0.85,
       attenuationColor: new THREE.Color(spec.atten),
-      attenuationDistance: 1.3,
-      clearcoat: 0.32,
-      clearcoatRoughness: 0.38,
-      sheen: 0.55,
-      sheenRoughness: 0.62,
-      sheenColor: new THREE.Color(0xeaf8ff),
-      envMapIntensity: 1.22,
+      attenuationDistance: 1.35,
+      clearcoat: 0.28,
+      clearcoatRoughness: 0.42,
+      sheen: 0.65,
+      sheenRoughness: 0.58,
+      sheenColor: new THREE.Color(0xf0f9ff),
+      envMapIntensity: 1.18,
     });
     const mesh = new THREE.Mesh(geo, mat);
-    mesh.position.set(spec.baseX, 0, spec.baseZ);
+    mesh.position.set(spec.dx, 0, spec.dz);
     finsGroup.add(mesh);
     return { mesh, mat, spec };
   });
 
   // =========================================================================
-  // 3. 14 REACTIVE 3D FROSTED-GLASS MEMORY PRISMS (repel cursor / orbit / absorb)
+  // C. SLEEP CONSOLIDATION NEURAL WAVE (only visible during Chapter 3 Sleep!)
   // =========================================================================
-  const prismsGroup = new THREE.Group();
-  root.add(prismsGroup);
-
-  const prismGeo = createMemoryPrismGeometry();
-  const prismMatBase = new THREE.MeshPhysicalMaterial({
-    color: new THREE.Color(0x6bd8f8),
-    emissive: new THREE.Color(0x0052d4),
-    emissiveIntensity: 0.14,
-    roughness: 0.24,
-    metalness: 0.04,
-    ior: 1.5,
-    transmission: 0.74,
-    thickness: 0.42,
-    attenuationColor: new THREE.Color(0x0e7cf0),
-    attenuationDistance: 0.9,
-    transparent: true,
-    opacity: 0.9,
-    clearcoat: 0.75,
-    clearcoatRoughness: 0.2,
-  });
-
-  const prisms = [];
-  const PRISM_COUNT = 14;
-  for (let i = 0; i < PRISM_COUNT; i++) {
-    const mat = prismMatBase.clone();
-    const mesh = new THREE.Mesh(prismGeo, mat);
-    const angle = (i / PRISM_COUNT) * Math.PI * 2;
-    const radius = 1.66 + (i % 3) * 0.34;
-    const yBase = ((i % 5) - 2) * 0.48 + 0.14;
-    prismsGroup.add(mesh);
-    prisms.push({
-      mesh,
-      mat,
-      angle,
-      radius,
-      yBase,
-      speed: (0.24 + (i % 3) * 0.10) * (i % 2 === 0 ? 1 : -1),
-      pushX: 0,
-      pushY: 0,
-      pushZ: 0,
-    });
-  }
-
-  // =========================================================================
-  // 4. OPTICAL CONSOLIDATION PLATES + ANIMATED ACTION-POTENTIAL WAVE (Ch. 3 Sleep)
-  // =========================================================================
-  const stackGroup = new THREE.Group();
-  stackGroup.position.set(0.05, -1.38, 0.72); // Cleanly visible in front-foreground during Sleep!
-  root.add(stackGroup);
-
-  const plateMat = new THREE.MeshPhysicalMaterial({
-    color: new THREE.Color(0x88d4f6),
-    emissive: new THREE.Color(0x0048c8),
-    emissiveIntensity: 0.12,
-    roughness: 0.18,
-    metalness: 0.04,
-    ior: 1.48,
-    transmission: 0.62,
-    thickness: 0.3,
-    transparent: true,
-    opacity: 0.0,
-    clearcoat: 0.9,
-  });
-  const plates = [];
-  for (let i = 0; i < 6; i++) {
-    const ph = 0.46 + i * 0.14;
-    const pGeo = new THREE.BoxGeometry(0.042, ph, 0.68);
-    const pMesh = new THREE.Mesh(pGeo, plateMat);
-    pMesh.position.set((i - 2.5) * 0.36, ph * 0.5, 0);
-    stackGroup.add(pMesh);
-    plates.push(pMesh);
-  }
+  const sleepGroup = new THREE.Group();
+  sleepGroup.position.set(0.06, -1.22, 0.56);
+  root.add(sleepGroup);
 
   const waveCurve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(-1.08, 0.24, 0.12),
-    new THREE.Vector3(-0.62, 0.46, 0.18),
-    new THREE.Vector3(-0.18, 0.34, 0.12),
-    new THREE.Vector3(0.28, 0.84, 0.18),
-    new THREE.Vector3(0.74, 1.12, 0.12),
-    new THREE.Vector3(1.10, 0.96, 0.12),
+    new THREE.Vector3(-0.96, 0.22, 0.06),
+    new THREE.Vector3(-0.52, 0.44, 0.10),
+    new THREE.Vector3(-0.14, 0.30, 0.08),
+    new THREE.Vector3(0.24, 0.86, 0.12),
+    new THREE.Vector3(0.64, 1.08, 0.08),
+    new THREE.Vector3(0.98, 0.90, 0.06),
   ]);
-  const waveTubeGeo = new THREE.TubeGeometry(waveCurve, 64, 0.028, 12, false);
   const waveTubeMat = new THREE.MeshBasicMaterial({
-    color: 0x00b8f5,
+    color: 0x00bdf5,
     transparent: true,
     opacity: 0.0,
   });
-  const waveTube = new THREE.Mesh(waveTubeGeo, waveTubeMat);
-  stackGroup.add(waveTube);
+  const waveTube = new THREE.Mesh(new THREE.TubeGeometry(waveCurve, 72, 0.022, 12, false), waveTubeMat);
+  sleepGroup.add(waveTube);
 
   const wavePulseMat = new THREE.MeshBasicMaterial({
     color: 0xffffff,
     transparent: true,
     opacity: 0.0,
   });
-  const wavePulse = new THREE.Mesh(new THREE.SphereGeometry(0.068, 16, 16), wavePulseMat);
-  stackGroup.add(wavePulse);
+  const wavePulse = new THREE.Mesh(new THREE.SphereGeometry(0.058, 16, 16), wavePulseMat);
+  sleepGroup.add(wavePulse);
 
   // =========================================================================
-  // 5. DUAL GYROSCOPIC OPTICAL RECALL GATE CALIBRATION RINGS
+  // D. DUAL PRECISION OPTICAL CALIBRATION RINGS (Recall Gate / Subtle Equilibrium)
   // =========================================================================
-  const ringOuterMat = new THREE.MeshBasicMaterial({ color: 0x0c5cf2, transparent: true, opacity: 0.0 });
-  const ringOuter = new THREE.Mesh(new THREE.TorusGeometry(1.56, 0.012, 12, 144), ringOuterMat);
-  ringOuter.position.set(0, 0.38, 0);
+  const ringOuterMat = new THREE.MeshBasicMaterial({ color: 0x1652f0, transparent: true, opacity: 0.0 });
+  const ringOuter = new THREE.Mesh(new THREE.TorusGeometry(1.42, 0.0095, 12, 144), ringOuterMat);
+  ringOuter.position.set(0.06, 0.34, 0.02);
   ringOuter.rotation.x = Math.PI * 0.44;
   root.add(ringOuter);
 
   const ringInnerMat = new THREE.MeshBasicMaterial({ color: 0x00c2f0, transparent: true, opacity: 0.0 });
-  const ringInner = new THREE.Mesh(new THREE.TorusGeometry(1.30, 0.0085, 12, 144), ringInnerMat);
-  ringInner.position.set(0, 0.38, 0);
+  const ringInner = new THREE.Mesh(new THREE.TorusGeometry(1.18, 0.007, 12, 144), ringInnerMat);
+  ringInner.position.set(0.06, 0.34, 0.02);
   ringInner.rotation.x = Math.PI * 0.52;
   ringInner.rotation.y = 0.32;
   root.add(ringInner);
 
-  // Grounded studio floor shadow + sapphire-cyan caustic pool
-  const floorMat = new THREE.MeshBasicMaterial({
-    map: createCausticShadowTexture(),
-    transparent: true,
-    depthWrite: false,
-    opacity: 0.90,
-  });
-  const floorPlane = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 2.9), floorMat);
+  // Reactive studio floor shadow + sapphire-cyan caustic projection
+  const floorMat = createReactiveFloorMaterial();
+  const floorPlane = new THREE.Mesh(new THREE.PlaneGeometry(4.8, 2.6), floorMat);
   floorPlane.rotation.x = -Math.PI / 2;
-  floorPlane.position.set(0.14, -1.90, 0);
+  floorPlane.position.set(0.10, -1.86, 0);
   root.add(floorPlane);
 
   // =========================================================================
-  // REACTIVE POINTER, RAYCAST HOVER APERTURE, DRAG INERTIA & SCROLL STATE
+  // REACTIVE STATE + EXACT FRUSTUM-LOCKED LAYOUT MATH (ZERO OVERLAP GUARANTEED)
   // =========================================================================
   const raycaster = new THREE.Raycaster();
   const pointerNDC = new THREE.Vector2(99, 99);
+  const frustum = { halfW: 4.0, halfH: 2.4 };
+
   const state = {
     scrollProgress: 0,
-    stageMode: 'auto',
+    heroExit: 0, // 0 at top of Hero -> 1 once scrolled ~38vh (drives immediate glide off center!)
+    chapterIndex: 0, // 0: hero, 1: why, 2: how, 3: worth
+    stageMode: 'auto', // 'auto' | 'wake' | 'sleep' | 'gate'
     pointerX: 0,
     pointerY: 0,
     targetPointerX: 0,
@@ -640,8 +899,12 @@ export function initLucidScene(canvas, { onReady, onInteract } = {}) {
     const w = Math.max(1, rect.width);
     const h = Math.max(1, rect.height);
     camera.aspect = w / h;
-    camera.position.z = isMobile() ? 8.8 : 9.8;
+    camera.position.z = isMobile() ? 8.6 : 9.8;
     camera.updateProjectionMatrix();
+
+    frustum.halfH = Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5)) * camera.position.z;
+    frustum.halfW = frustum.halfH * camera.aspect;
+
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(w, h, false);
   }
@@ -685,231 +948,235 @@ export function initLucidScene(canvas, { onReady, onInteract } = {}) {
     if (onInteract) onInteract();
   });
 
-  /** Continuous 4-chapter scroll keyframes (strictly zero text overlap on desktop & mobile!) */
-  function computeScrollPose(p) {
+  /**
+   * Computes exact sculpture target pose using real frustum half-width (`frustum.halfW`).
+   * Guarantees the 3D sculpture stays squarely centered in its dedicated 48% half of the viewport
+   * and glides out of the Hero center IMMEDIATELY on initial scroll (zero mid-scroll text collisions!).
+   */
+  function computePose() {
     const mobile = isMobile();
-    const keyframes = mobile
-      ? [
-          { t: 0.0,  x: 0.0, y: 0.0,  z: 0.20,  rotY: -0.34, rotX: 0.04, spread: 0.0,  ribTilt: 0.0,   gemScale: 0.94, prismVis: 0.30, prismRadius: 1.05, stackVis: 0.0, ring: 0.0,  emissive: 0.42 },
-          { t: 0.34, x: 0.0, y: 0.0,  z: -0.25, rotY: 0.32,  rotX: 0.12, spread: 0.28, ribTilt: 0.10,  gemScale: 0.88, prismVis: 0.95, prismRadius: 1.22, stackVis: 0.0, ring: 0.0,  emissive: 0.36 },
-          { t: 0.68, x: 0.0, y: 0.0,  z: 0.0,   rotY: 0.42,  rotX: -0.02,spread: -0.02,ribTilt: -0.06, gemScale: 0.98, prismVis: 0.72, prismRadius: 0.86, stackVis: 0.55,ring: 0.62, emissive: 0.62 },
-          { t: 1.0,  x: 0.0, y: 0.0,  z: 0.10,  rotY: -0.28, rotX: 0.04, spread: 0.02, ribTilt: 0.0,   gemScale: 0.94, prismVis: 0.36, prismRadius: 1.08, stackVis: 0.0, ring: 0.38, emissive: 0.48 },
-        ]
-      : [
-          // 0.00 Hero: cleanly scaled and centered inside the clear gallery stage between top wordmark & bottom CTAs
-          { t: 0.0,  x: 0.0,   y: 0.06,  z: -0.75, rotY: -0.34, rotX: 0.04, spread: 0.0,  ribTilt: 0.0,   gemScale: 1.02, prismVis: 0.38, prismRadius: 1.24, stackVis: 0.0,  ring: 0.0,  emissive: 0.44 },
-          // 0.33 Why it exists: generous right column clearance, floating frosted shards repel cursor
-          { t: 0.33, x: 2.52,  y: -0.02, z: -1.05, rotY: 0.24,  rotX: 0.10, spread: 0.26, ribTilt: 0.10,  gemScale: 0.98, prismVis: 0.98, prismRadius: 1.32, stackVis: 0.0,  ring: 0.0,  emissive: 0.38 },
-          // 0.66 How it works: sweeps cleanly left while facing forward-right so sapphire + consolidation plates shine!
-          { t: 0.66, x: -2.28, y: 0.04,  z: -0.65, rotY: 0.38,  rotX: -0.03,spread: -0.02,ribTilt: -0.06, gemScale: 1.06, prismVis: 0.82, prismRadius: 0.92, stackVis: 0.65, ring: 0.64, emissive: 0.66 },
-          // 1.00 Why it's worth it: poised on the right beside measured hardware proof
-          { t: 1.0,  x: 2.38,  y: -0.02, z: -0.55, rotY: -0.30, rotX: 0.04, spread: 0.02, ribTilt: 0.0,   gemScale: 1.04, prismVis: 0.42, prismRadius: 1.18, stackVis: 0.0,  ring: 0.42, emissive: 0.50 },
-        ];
+    const hw = frustum.halfW;
+    // Center of right/left stage column (76% / 24% across viewport -> guarantees generous gutter!)
+    const colX = mobile ? 0 : hw * 0.52;
+    // Scale dynamically so sculpture width NEVER crosses into the opposite text column even on 1024px screens
+    const maxColScale = mobile ? 0.84 : clamp((hw * 0.42) / 1.48, 0.58, 0.94);
+    const heroScale = mobile ? 0.84 : clamp((frustum.halfH * 0.54) / 1.82, 0.56, 0.78);
 
-    const cp = clamp(p, 0, 1);
-    let k0 = keyframes[0];
-    let k1 = keyframes[keyframes.length - 1];
-    for (let i = 0; i < keyframes.length - 1; i++) {
-      if (cp >= keyframes[i].t && cp <= keyframes[i + 1].t) {
-        k0 = keyframes[i];
-        k1 = keyframes[i + 1];
-        break;
-      }
-    }
-    const span = Math.max(1e-5, k1.t - k0.t);
-    const u = smoothstep(clamp((cp - k0.t) / span, 0, 1));
-    const pose = {};
-    for (const key of Object.keys(k0)) {
-      if (key === 't') continue;
-      pose[key] = lerp(k0[key], k1[key], u);
+    // Base continuous scroll interpolation across chapters
+    const p = clamp(state.scrollProgress, 0, 1);
+    const hOut = smoothstep(state.heroExit);
+
+    let x = 0;
+    let y = mobile ? 0.0 : lerp(0.05, 0.0, hOut);
+    let rotY = -0.34;
+    let rotX = 0.03;
+    let spread = 0.0;
+    let fanZ = 0.0;
+    let ribTilt = 0.0;
+    let scale = heroScale;
+    let sleepVis = 0.0;
+    let ring = 0.0;
+    let boost = 0.0;
+
+    if (p < 0.36) {
+      // Hero -> Chapter 2 ("Why it exists"): glides immediately rightward via hOut!
+      const u = smoothstep(clamp(p / 0.36, 0, 1));
+      x = lerp(0, colX, hOut);
+      scale = lerp(heroScale, maxColScale * 0.94, hOut);
+      rotY = lerp(-0.34, 0.14, u);
+      rotX = lerp(0.03, 0.08, u);
+      spread = lerp(0.0, 0.18, u);
+      fanZ = lerp(0.0, 0.22, u); // Laminates gracefully separate in depth to illustrate stateless fragmentation
+      ribTilt = lerp(0.0, 0.05, u);
+    } else if (p < 0.72) {
+      // Chapter 2 ("Why") -> Chapter 3 ("How it works"): glides cleanly from right column to left column
+      const u = smoothstep(clamp((p - 0.36) / 0.24, 0, 1));
+      x = lerp(colX, -colX, u);
+      scale = maxColScale;
+      rotY = lerp(0.14, 0.32, u);
+      rotX = lerp(0.08, -0.02, u);
+      spread = lerp(0.18, 0.04, u);
+      fanZ = lerp(0.22, 0.0, u);
+      ribTilt = lerp(0.05, -0.03, u);
+      ring = lerp(0.0, 0.34, u);
+      boost = lerp(0.0, 0.25, u);
+    } else {
+      // Chapter 3 ("How") -> Chapter 4 ("Why it matters"): glides cleanly back to right column in serene equilibrium
+      const u = smoothstep(clamp((p - 0.72) / 0.22, 0, 1));
+      x = lerp(-colX, colX, u);
+      scale = maxColScale * 0.96;
+      rotY = lerp(0.32, -0.30, u);
+      rotX = lerp(-0.02, 0.03, u);
+      spread = lerp(0.04, 0.0, u);
+      fanZ = 0.0;
+      ribTilt = lerp(-0.03, 0.0, u);
+      ring = lerp(0.34, 0.22, u);
+      boost = lerp(0.25, 0.12, u);
     }
 
+    // Chapter 3 interactive Wake / Sleep / Recall Gate overrides (strictly scoped to Chapter 3!)
     if (state.stageMode === 'wake') {
-      pose.spread += 0.18;
-      pose.prismVis = 1.0;
-      pose.prismRadius = 1.24;
-      pose.stackVis = 0.0;
-      pose.ring = 0.26;
+      spread = 0.14;
+      fanZ = 0.12;
+      sleepVis = 0.0;
+      ring = 0.28;
+      boost = 0.15;
     } else if (state.stageMode === 'sleep') {
-      pose.spread = -0.06;
-      pose.prismVis = 0.76;
-      pose.prismRadius = 0.38;
-      pose.stackVis = 1.0;
-      pose.emissive += 0.28;
-      pose.ring = 0.46;
-      pose.rotY = 0.24; // Open front angle so sapphire & glowing neural consolidation plates are crystal clear!
+      spread = -0.04;
+      fanZ = -0.04;
+      sleepVis = 1.0;
+      ring = 0.42;
+      boost = 0.55;
+      rotY = 0.22;
     } else if (state.stageMode === 'gate') {
-      pose.spread = 0.0;
-      pose.prismVis = 0.14;
-      pose.prismRadius = 1.38;
-      pose.stackVis = 0.25;
-      pose.ring = 0.96;
-      pose.emissive += 0.14;
-      pose.rotY = 0.34;
+      spread = 0.0;
+      fanZ = 0.0;
+      sleepVis = 0.0;
+      ring = 0.95;
+      boost = 0.30;
+      rotY = 0.30;
     }
-    return pose;
+
+    return { x, y, scale, rotY, rotX, spread, fanZ, ribTilt, sleepVis, ring, boost };
   }
 
   const cur = {
-    x: 0, y: 0.06, z: -0.75, rotY: -0.34, rotX: 0.04,
-    spread: 0, ribTilt: 0, gemScale: 1.02, prismVis: 0.38,
-    prismRadius: 1.24, stackVis: 0, ring: 0, emissive: 0.44,
+    x: 0, y: 0.05, scale: 0.72, rotY: -0.34, rotX: 0.03,
+    spread: 0, fanZ: 0, ribTilt: 0, sleepVis: 0, ring: 0, boost: 0,
   };
 
   const startTime = performance.now();
   let rafId = 0;
   let notifiedReady = false;
   let frameCount = 0;
+  const worldFromLocalMat3 = new THREE.Matrix3();
+  const keyDirVec = new THREE.Vector3();
 
   function renderFrame(now) {
     rafId = requestAnimationFrame(renderFrame);
     const t = (now - startTime) * 0.001;
-    const pose = computeScrollPose(state.scrollProgress);
+    const pose = computePose();
 
-    const k = reducedMotion ? 0.24 : 0.085;
-    for (const prop of Object.keys(cur)) {
-      cur[prop] = lerp(cur[prop], pose[prop], k);
-    }
-    state.pointerX = lerp(state.pointerX, state.targetPointerX, 0.085);
-    state.pointerY = lerp(state.pointerY, state.targetPointerY, 0.085);
+    // Brisk positional tracking so fast scrolling NEVER leaves the sculpture behind text
+    const posK = reducedMotion ? 0.45 : 0.20;
+    const k = reducedMotion ? 0.28 : 0.10;
+    cur.x = lerp(cur.x, pose.x, posK);
+    cur.y = lerp(cur.y, pose.y, posK);
+    cur.scale = lerp(cur.scale, pose.scale, posK);
+    cur.rotY = lerp(cur.rotY, pose.rotY, k);
+    cur.rotX = lerp(cur.rotX, pose.rotX, k);
+    cur.spread = lerp(cur.spread, pose.spread, k);
+    cur.fanZ = lerp(cur.fanZ, pose.fanZ, k);
+    cur.ribTilt = lerp(cur.ribTilt, pose.ribTilt, k);
+    cur.sleepVis = lerp(cur.sleepVis, pose.sleepVis, k);
+    cur.ring = lerp(cur.ring, pose.ring, k);
+    cur.boost = lerp(cur.boost, pose.boost, k);
+
+    state.pointerX = lerp(state.pointerX, state.targetPointerX, 0.09);
+    state.pointerY = lerp(state.pointerY, state.targetPointerY, 0.09);
 
     if (!state.dragging) {
       state.velY *= 0.92;
       state.velX *= 0.92;
       state.dragRotY += state.velY;
       state.dragRotX = clamp(state.dragRotX + state.velX, -0.75, 0.75);
-      state.dragRotY = lerp(state.dragRotY, 0, 0.014);
-      state.dragRotX = lerp(state.dragRotX, 0, 0.014);
+      state.dragRotY = lerp(state.dragRotY, 0, 0.015);
+      state.dragRotX = lerp(state.dragRotX, 0, 0.015);
     }
     state.pulse = Math.max(0, state.pulse - 0.016);
 
     frameCount++;
     if (frameCount % 4 === 0 && !isMobile()) {
       raycaster.setFromCamera(pointerNDC, camera);
-      const hits = raycaster.intersectObject(outerSapphire, false);
+      const hits = raycaster.intersectObject(sapphireMesh, false);
       state.hoveringGem = hits.length > 0;
       document.body.classList.toggle('is-hovering-gem', state.hoveringGem);
     }
-    state.hoverBlend = lerp(state.hoverBlend, state.hoveringGem ? 1 : 0, 0.1);
+    state.hoverBlend = lerp(state.hoverBlend, state.hoveringGem ? 1 : 0, 0.10);
 
-    // Cursor-tracked directional glint sweeps crisp flat specular flash across sapphire facets
-    cursorDirLight.position.set(
-      state.pointerX * 6.0 + 1.5,
-      -state.pointerY * 4.5 + 3.2,
-      6.0
-    );
-    cursorDirLight.intensity = 1.45 + state.hoverBlend * 0.85 + state.pulse * 1.1;
+    const idleFloat = reducedMotion ? 0 : Math.sin(t * 0.82) * 0.042;
+    root.position.set(cur.x, cur.y + idleFloat, 0);
+    root.scale.setScalar(cur.scale);
+    root.rotation.y = cur.rotY + state.pointerX * 0.30 + state.dragRotY;
+    root.rotation.x = cur.rotX + state.pointerY * 0.14 + state.dragRotX;
 
-    const idleFloat = reducedMotion ? 0 : Math.sin(t * 0.85) * 0.048;
-    const heroTight = 1 - smoothstep(clamp(state.scrollProgress / 0.22, 0, 1));
-    // Hero scale (0.64) frames the full sculpture + floor caustic cleanly inside the open gallery window!
-    const baseScale = isMobile() ? 0.86 : lerp(0.88, 0.64, heroTight);
+    // Gentle jewel breathing & slow lapidary facet shimmer
+    const gemWobbleY = reducedMotion ? 0 : Math.sin(t * 0.45) * 0.10;
+    const gemSpin = state.stageMode === 'sleep' && !reducedMotion ? t * 0.55 : gemWobbleY;
+    gemGroup.rotation.y = gemSpin + state.pulse * 0.32;
+    gemGroup.rotation.z = reducedMotion ? 0 : Math.sin(t * 0.52) * 0.025;
+    gemGroup.scale.setScalar(1.0 + state.hoverBlend * 0.045 + state.pulse * 0.035);
 
-    root.position.set(cur.x, cur.y + idleFloat, cur.z);
-    root.scale.setScalar(baseScale);
-    root.rotation.y = cur.rotY + state.pointerX * 0.34 + state.dragRotY;
-    root.rotation.x = cur.rotX + state.pointerY * 0.16 + state.dragRotX;
+    // Sync sapphire world-space rotation matrix & cursor-steered HDR studio key light
+    root.updateMatrixWorld(true);
+    worldFromLocalMat3.setFromMatrix4(sapphireMesh.matrixWorld);
+    // Orthonormalize matrix3 (strip uniform scale) so local<->world ray directions remain unit length
+    const e = worldFromLocalMat3.elements;
+    const invS = 1 / Math.max(1e-4, Math.hypot(e[0], e[1], e[2]));
+    worldFromLocalMat3.multiplyScalar(invS);
+    sapphireMat.uniforms.uWorldFromLocal.value.copy(worldFromLocalMat3);
 
-    // Sapphire gemstone independent lapidary spin & internal fire
-    const gemSpin = reducedMotion ? 0 : t * (state.stageMode === 'sleep' ? 0.56 : 0.16);
-    gemGroup.rotation.y = gemSpin + state.pulse * 0.36;
-    gemGroup.rotation.z = 0.24 + (reducedMotion ? 0 : Math.sin(t * 0.5) * 0.03);
-    gemGroup.scale.setScalar(cur.gemScale + state.hoverBlend * 0.05 + state.pulse * 0.04);
+    keyDirVec.set(-0.38 + state.pointerX * 0.72, 0.56 - state.pointerY * 0.52, 0.72).normalize();
+    sapphireMat.uniforms.uKeyDir.value.copy(keyDirVec);
+    sapphireMat.uniforms.uBoost.value = cur.boost + state.hoverBlend * 0.45;
+    sapphireMat.uniforms.uPulse.value = state.pulse;
 
-    innerSapphireMat.emissiveIntensity = cur.emissive + state.hoverBlend * 0.22 + state.pulse * 0.38;
-    outerSapphireMat.emissiveIntensity = 0.12 + cur.emissive * 0.18 + state.pulse * 0.20;
-    // Place internal core light inside/behind the gem so it backlights the frosted glass ribs without putting a round dot on the front facet
-    coreGlow.position.set(cur.x, cur.y + 0.38 * baseScale + idleFloat, cur.z - 0.25);
-    coreGlow.intensity = 4.2 + cur.emissive * 2.8 + state.hoverBlend * 1.4 + state.pulse * 3.0;
+    internalCoreLight.position.set(cur.x + 0.06 * cur.scale, cur.y + 0.34 * cur.scale + idleFloat, -0.15);
+    internalCoreLight.intensity = 3.2 + cur.boost * 2.2 + state.hoverBlend * 1.4 + state.pulse * 2.6;
 
-    // 9 sculpted frosted glass laminates: hover optical aperture + click ripple wave
+    // Animate the 9 silky frosted glass laminates: hover optical aperture + traveling click ripple + Ch2 depth fan
     const rippleAge = t - state.rippleTime;
     for (const { mesh, spec } of fins) {
-      const rankFactor = 1 + spec.rank * 0.40;
-      const breath = reducedMotion ? 0 : Math.sin(t * 1.05 + spec.rank * 0.55 + spec.side) * 0.014;
-      const hoverAperture = state.hoverBlend * 0.06 * (1 + spec.rank * 0.22);
-      const rippleDelay = spec.rank * 0.085;
+      const rankSpread = 1 + spec.rank * 0.34;
+      const breath = reducedMotion ? 0 : Math.sin(t * 1.0 + spec.rank * 0.52 + spec.side) * 0.012;
+      const hoverAperture = state.hoverBlend * 0.055 * (1 + spec.rank * 0.22);
+      const rippleDelay = spec.rank * 0.08;
       const rippleEnv =
         rippleAge > rippleDelay && rippleAge < rippleDelay + 0.85
           ? Math.sin(((rippleAge - rippleDelay) / 0.85) * Math.PI)
           : 0;
 
+      // Subtle pointer parallax flex along the depth laminates
+      const ptrFlex = state.pointerX * 0.03 * (spec.rank - 1.5) * spec.side;
+
       mesh.position.x =
-        spec.baseX +
-        spec.side * (cur.spread * rankFactor + hoverAperture + breath + rippleEnv * 0.11);
-      mesh.position.z = spec.baseZ - cur.spread * spec.rank * 0.10 + rippleEnv * 0.08;
-      mesh.rotation.z = spec.side * (cur.ribTilt * (0.5 + spec.rank * 0.26));
-      mesh.rotation.y = spec.side * (cur.spread * 0.12 + state.hoverBlend * 0.04);
+        spec.dx +
+        spec.side * (cur.spread * rankSpread + hoverAperture + breath + rippleEnv * 0.09) +
+        ptrFlex;
+      mesh.position.z = spec.dz - cur.fanZ * spec.rank * 0.32 + rippleEnv * 0.07;
+      mesh.rotation.z = spec.side * (cur.ribTilt * (0.45 + spec.rank * 0.22));
+      mesh.rotation.y = spec.side * (cur.spread * 0.14 + state.hoverBlend * 0.035);
     }
 
-    // 14 reactive 3D frosted-glass memory prisms
-    const pVis = cur.prismVis;
-    prismsGroup.visible = pVis > 0.02;
-    if (prismsGroup.visible) {
-      const worldCursorX = (state.pointerX * 3.9 - cur.x) / baseScale;
-      const worldCursorY = (-state.pointerY * 2.3 - cur.y) / baseScale;
-      for (let i = 0; i < prisms.length; i++) {
-        const pr = prisms[i];
-        const ang = pr.angle + (reducedMotion ? 0 : t * pr.speed * (state.stageMode === 'sleep' ? 2.2 : 1.0));
-        const rad = pr.radius * cur.prismRadius;
-        const tx = Math.cos(ang) * rad;
-        const ty = pr.yBase * (state.stageMode === 'sleep' ? 0.30 : 1.0) + Math.sin(t * 1.15 + i) * 0.07 + 0.26;
-        const tz = Math.sin(ang) * rad * 0.48;
-
-        const dx = tx - worldCursorX;
-        const dy = ty - worldCursorY;
-        const dist = Math.hypot(dx, dy);
-        if (dist < 1.85 && dist > 0.01 && state.stageMode !== 'sleep') {
-          const force = (1 - dist / 1.85) * 0.75;
-          pr.pushX = lerp(pr.pushX, (dx / dist) * force, 0.18);
-          pr.pushY = lerp(pr.pushY, (dy / dist) * force, 0.18);
-          pr.pushZ = lerp(pr.pushZ, force * 0.5, 0.18);
-        } else {
-          pr.pushX = lerp(pr.pushX, 0, 0.07);
-          pr.pushY = lerp(pr.pushY, 0, 0.07);
-          pr.pushZ = lerp(pr.pushZ, 0, 0.07);
-        }
-
-        pr.mesh.position.set(tx + pr.pushX, ty + pr.pushY, tz + pr.pushZ);
-        pr.mesh.rotation.set(
-          ang * 0.45 + state.pointerY * 0.25,
-          ang + t * 0.28 + state.pointerX * 0.35,
-          Math.sin(ang) * 0.35
-        );
-        const s = clamp(pVis * (state.stageMode === 'sleep' ? 0.60 : 1.0), 0.01, 1.0);
-        pr.mesh.scale.setScalar(s);
-        pr.mat.opacity = clamp(pVis * 0.88, 0, 0.92);
-      }
-    }
-
-    // Stacked consolidation glass plates + glowing neural pulse (Chapter 3 Sleep)
-    stackGroup.visible = cur.stackVis > 0.02;
-    if (stackGroup.visible) {
-      plateMat.opacity = cur.stackVis * 0.72;
-      waveTubeMat.opacity = cur.stackVis * 0.98;
-      wavePulseMat.opacity = cur.stackVis * 1.0;
-      const pulseU = reducedMotion ? 0.65 : (t * 0.45) % 1;
+    // Chapter 3 Sleep luminous consolidation wave
+    sleepGroup.visible = cur.sleepVis > 0.02;
+    if (sleepGroup.visible) {
+      waveTubeMat.opacity = cur.sleepVis * 0.96;
+      wavePulseMat.opacity = cur.sleepVis * 1.0;
+      const pulseU = reducedMotion ? 0.65 : (t * 0.44) % 1;
       wavePulse.position.copy(waveCurve.getPointAt(pulseU));
-      stackGroup.rotation.y = -0.18 + state.pointerX * 0.18;
-      stackGroup.position.y = lerp(-1.95, -1.36, cur.stackVis);
+      sleepGroup.rotation.y = -0.15 + state.pointerX * 0.16;
+      sleepGroup.position.y = lerp(-1.55, -1.16, cur.sleepVis);
     }
 
-    // Dual gyroscopic Recall Gate calibration rings
-    const ringAlpha = clamp(cur.ring * 0.72 + state.pulse * 0.24, 0, 0.90);
-    const gateColor = state.stageMode === 'gate' ? 0x157a4b : 0x0c5cf2;
+    // Dual optical Recall Gate calibration rings
+    const ringAlpha = clamp(cur.ring * 0.70 + state.pulse * 0.22, 0, 0.90);
+    const isGate = state.stageMode === 'gate';
     ringOuterMat.opacity = ringAlpha;
-    ringOuterMat.color.setHex(gateColor);
-    ringOuter.rotation.z = t * 0.26;
-    ringOuter.rotation.y = state.pointerX * 0.24;
-    ringOuter.scale.setScalar(1.0 + Math.sin(t * 1.4) * 0.02);
+    ringOuterMat.color.setHex(isGate ? 0x157a4b : 0x0c5cf2);
+    ringOuter.rotation.z = t * 0.24;
+    ringOuter.rotation.y = state.pointerX * 0.22;
 
-    ringInnerMat.opacity = ringAlpha * 0.74;
-    ringInnerMat.color.setHex(state.stageMode === 'gate' ? 0x22c58b : 0x00c2f0);
-    ringInner.rotation.z = -t * 0.40;
-    ringInner.rotation.x = Math.PI * 0.52 + state.pointerY * 0.22;
+    ringInnerMat.opacity = ringAlpha * 0.72;
+    ringInnerMat.color.setHex(isGate ? 0x22c58b : 0x00c2f0);
+    ringInner.rotation.z = -t * 0.36;
+    ringInner.rotation.x = Math.PI * 0.52 + state.pointerY * 0.18;
 
-    floorPlane.position.y = -1.90 - idleFloat * 0.55;
-    floorMat.opacity = clamp(0.90 - cur.spread * 0.22 + state.pulse * 0.14, 0.42, 0.96);
+    // Reactive ground shadow & blue caustic pool
+    floorPlane.position.y = -1.86 - idleFloat * 0.55;
+    floorMat.uniforms.uShift.value.set(state.pointerX + state.dragRotY * 0.35, state.pointerY * 0.6);
+    floorMat.uniforms.uPulse.value = state.pulse + cur.boost * 0.35;
+    floorMat.uniforms.uOpacity.value = clamp(0.92 - cur.spread * 0.3, 0.45, 0.96);
 
     renderer.render(scene, camera);
 
@@ -922,8 +1189,9 @@ export function initLucidScene(canvas, { onReady, onInteract } = {}) {
   rafId = requestAnimationFrame(renderFrame);
 
   return {
-    setScrollProgress(p) {
-      state.scrollProgress = clamp(p, 0, 1);
+    setScrollState({ progress, heroExit }) {
+      state.scrollProgress = clamp(progress, 0, 1);
+      state.heroExit = clamp(heroExit, 0, 1);
     },
     setStageMode(mode) {
       state.stageMode = mode;
