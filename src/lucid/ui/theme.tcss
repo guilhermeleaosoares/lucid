@@ -1,0 +1,545 @@
+/* Lucid clinical sleep-lab theme — variables supplied dynamically by LUCID_LIGHT_THEME / LUCID_DARK_THEME */
+
+Screen {
+    background: $canvas;
+    color: $ink;
+}
+
+* {
+    scrollbar-background: $canvas;
+    scrollbar-background-hover: $recessed;
+    scrollbar-background-active: $recessed;
+    scrollbar-color: $rule;
+    scrollbar-color-hover: $muted;
+    scrollbar-color-active: $cobalt;
+    scrollbar-size: 1 1;
+}
+
+Static, Label {
+    color: $ink;
+}
+
+.muted {
+    color: $muted;
+}
+
+.cobalt {
+    color: $cobalt;
+}
+
+.pass {
+    color: $pass;
+}
+
+.alert {
+    color: $alert;
+}
+
+/* Borderless inner text input (styled by enclosing prompt box) */
+Input {
+    background: transparent;
+    color: $ink;
+    border: none;
+    height: 1;
+    padding: 0;
+    scrollbar-size: 0 0;
+}
+
+Input:focus {
+    background: transparent;
+    border: none;
+}
+
+Input > .input--placeholder {
+    color: $muted;
+}
+
+/* Top calibration bar & bottom keyboard hint bar */
+.calibration-bar {
+    height: 2;
+    padding: 0 2;
+    background: $canvas;
+    border-bottom: solid $rule;
+    layout: horizontal;
+    align-vertical: middle;
+}
+
+.cal-brand {
+    width: auto;
+    color: $cobalt;
+    text-style: bold;
+    padding-right: 2;
+}
+
+.cal-item {
+    width: auto;
+    color: $muted;
+    padding-right: 2;
+}
+
+.cal-spacer {
+    width: 1fr;
+}
+
+.cal-ready {
+    width: auto;
+    color: $cobalt;
+    text-style: bold;
+}
+
+.keybar {
+    height: 1;
+    padding: 0 2;
+    background: $recessed;
+    color: $muted;
+}
+
+/* Flat keyboard ListView */
+ListView {
+    background: $canvas;
+    border: none;
+    padding: 0;
+}
+
+ListView:focus {
+    background-tint: transparent;
+}
+
+ListView > ListItem {
+    background: $canvas;
+    color: $ink;
+    padding: 0 1;
+    height: auto;
+}
+
+ListView > ListItem.--highlight {
+    background: $ghost;
+    color: $ink;
+}
+
+ListView:focus > ListItem.--highlight {
+    background: $ghost;
+    border-left: thick $cobalt;
+}
+
+/* Hairline clinical prompt box (keyboard-only, zero buttons) */
+.prompt-box {
+    height: 3;
+    padding: 0 1;
+    background: $input-bg;
+    border: solid $rule;
+    layout: horizontal;
+    align-vertical: middle;
+}
+
+.prompt-box:focus-within {
+    border: solid $cobalt;
+}
+
+.prompt-box.side-mode {
+    background: $btw-bg;
+    border: solid $cyan;
+}
+
+.prompt-glyph {
+    width: auto;
+    color: $cobalt;
+    text-style: bold;
+    padding-right: 1;
+}
+
+.prompt-glyph.side-mode {
+    color: $cyan;
+}
+
+.prompt-input {
+    width: 1fr;
+}
+
+.cmd-suggest {
+    display: none;
+    height: auto;
+    padding: 1 2 0 2;
+    background: $canvas;
+    color: $muted;
+}
+
+.cmd-suggest.visible {
+    display: block;
+}
+
+/* Entry screen — pixel neural logo + New session prompt + Recent sessions */
+#entry-body {
+    height: 1fr;
+    padding: 2 4 1 4;
+}
+
+#entry-hero {
+    height: auto;
+    padding-bottom: 2;
+    layout: horizontal;
+    align-vertical: middle;
+}
+
+#entry-logo {
+    width: 20;
+    height: 6;
+    margin-right: 3;
+}
+
+#entry-info {
+    width: 1fr;
+    height: auto;
+}
+
+#entry-new-label {
+    height: auto;
+    color: $muted;
+    padding-bottom: 1;
+}
+
+#entry-prompt-wrap {
+    height: auto;
+}
+
+#entry-recent-header {
+    height: auto;
+    color: $muted;
+    padding: 2 0 1 0;
+}
+
+#entry-empty {
+    height: auto;
+    color: $muted;
+    padding: 0 0 1 0;
+}
+
+#recent-list {
+    height: 1fr;
+}
+
+/* Wake screen — restored 2-column clinical observation transcript + right ledger */
+#wake-main {
+    height: 1fr;
+    layout: horizontal;
+}
+
+#wake-left {
+    width: 1fr;
+    height: 1fr;
+    padding: 1 2 1 2;
+}
+
+#wake-transcript {
+    height: 1fr;
+    background: $canvas;
+    padding: 0 1 1 0;
+    overflow-x: hidden;
+}
+
+#wake-btw-panel {
+    display: none;
+    height: auto;
+    max-height: 12;
+    background: $btw-bg;
+    border-top: solid $rule;
+    border-left: thick $cyan;
+    padding: 0 2 1 2;
+    margin-bottom: 1;
+}
+
+#wake-btw-panel.visible {
+    display: block;
+}
+
+#wake-btw-header {
+    height: 1;
+    color: $cyan;
+    text-style: bold;
+    padding: 0;
+}
+
+#wake-btw-log {
+    height: auto;
+    max-height: 9;
+    background: transparent;
+    padding: 0;
+    overflow-x: hidden;
+}
+
+#wake-status-line {
+    height: 1;
+    color: $muted;
+    background: $canvas;
+}
+
+#wake-input-wrap {
+    height: auto;
+    border-top: solid $rule;
+    padding-top: 1;
+}
+
+#wake-ledger {
+    width: 34;
+    height: 1fr;
+    border-left: solid $rule;
+    padding: 1 2;
+    background: $canvas;
+}
+
+.ledger-heading {
+    height: auto;
+    color: $muted;
+    padding-bottom: 1;
+}
+
+.ledger-body {
+    height: auto;
+    color: $ink;
+}
+
+.ledger-sep {
+    height: 1;
+    margin: 1 0;
+    border-top: solid $rule;
+}
+
+/* Sessions screen — original split-pane ledger + specimen inspector */
+#sessions-filter-bar {
+    height: 2;
+    padding: 0 2;
+    border-bottom: solid $rule;
+    background: $input-bg;
+    layout: horizontal;
+    align-vertical: middle;
+}
+
+#sessions-filter-prefix {
+    width: auto;
+    color: $cobalt;
+    text-style: bold;
+    padding-right: 1;
+}
+
+#sessions-filter-input {
+    width: 34;
+    margin-right: 3;
+}
+
+#sessions-filter-tabs {
+    width: 1fr;
+    color: $muted;
+}
+
+#sessions-split {
+    height: 1fr;
+}
+
+#sessions-list-pane {
+    width: 1fr;
+    padding: 1 2;
+}
+
+#sessions-inspector {
+    width: 44;
+    background: $recessed;
+    border-left: solid $rule;
+    padding: 1 2;
+}
+
+#inspector-title {
+    height: auto;
+    color: $ink;
+    text-style: bold;
+    padding-bottom: 1;
+    border-bottom: solid $rule;
+}
+
+#inspector-body {
+    height: auto;
+    padding-top: 1;
+    color: $ink;
+}
+
+/* Dream screen — clinical sleep consolidation chamber */
+#dream-stage-bar {
+    height: 2;
+    background: $recessed;
+    border-bottom: solid $rule;
+    padding: 0 2;
+    layout: horizontal;
+    align-vertical: middle;
+}
+
+.stage-pill {
+    width: 1fr;
+    color: $muted;
+}
+
+.stage-pill.active {
+    color: $cobalt;
+    text-style: bold;
+}
+
+.stage-pill.done {
+    color: $pass;
+}
+
+#dream-body {
+    height: 1fr;
+    padding: 1 2;
+    overflow-y: auto;
+}
+
+#dream-transfer-row {
+    height: auto;
+    padding-bottom: 1;
+    border-bottom: solid $rule;
+}
+
+#dream-memories-col {
+    width: 30;
+    height: auto;
+    padding-right: 2;
+}
+
+#dream-matrix-col {
+    width: 1fr;
+    height: auto;
+    padding: 0 2;
+    border-left: solid $rule;
+    border-right: solid $rule;
+}
+
+#dream-adapter-col {
+    width: 28;
+    height: auto;
+    padding-left: 2;
+}
+
+#dream-telemetry-row {
+    height: auto;
+    padding-top: 1;
+    padding-bottom: 1;
+    border-bottom: solid $rule;
+}
+
+#dream-scope-col {
+    width: 1fr;
+    height: auto;
+    padding-right: 2;
+}
+
+#dream-metrics-col {
+    width: 32;
+    height: auto;
+    border-left: solid $rule;
+    padding-left: 2;
+}
+
+#dream-bottom-row {
+    height: 1fr;
+    min-height: 7;
+    padding-top: 1;
+}
+
+#dream-log {
+    width: 1fr;
+    height: 1fr;
+    background: $canvas;
+    color: $ink;
+    padding-right: 2;
+    overflow-x: hidden;
+}
+
+#dream-gate-col {
+    width: 36;
+    background: $recessed;
+    border-left: solid $rule;
+    padding: 1 2;
+}
+
+/* Keyboard-only modals (zero buttons) */
+ModalScreen {
+    align: center middle;
+    background: rgba(10, 14, 22, 0.45);
+}
+
+#modal-dialog {
+    width: 56;
+    height: auto;
+    background: $canvas;
+    border: solid $cobalt;
+    padding: 1 3;
+}
+
+#modal-title {
+    height: auto;
+    color: $ink;
+    text-style: bold;
+    padding-bottom: 1;
+}
+
+#modal-message {
+    height: auto;
+    color: $muted;
+    padding-bottom: 1;
+}
+
+#modal-keys {
+    height: auto;
+    color: $muted;
+    padding-top: 1;
+    border-top: solid $rule;
+}
+
+#rename-wrap {
+    height: 3;
+    padding: 0 1;
+    margin-bottom: 1;
+    background: $input-bg;
+    border: solid $rule;
+    layout: horizontal;
+    align-vertical: middle;
+}
+
+#rename-wrap:focus-within {
+    border: solid $cobalt;
+}
+
+#models-dialog {
+    width: 72;
+    height: auto;
+    background: $canvas;
+    border: solid $cobalt;
+    padding: 1 3;
+}
+
+#models-list, #adapters-list {
+    height: auto;
+    max-height: 6;
+    background: $canvas;
+    border-top: solid $rule;
+    border-bottom: solid $rule;
+    margin-bottom: 1;
+}
+
+#models-list:focus, #adapters-list:focus {
+    border-top: solid $cobalt;
+    border-bottom: solid $cobalt;
+}
+
+#models-empty, #adapters-empty {
+    height: auto;
+    padding-bottom: 1;
+}
+
+#models-effort-row {
+    height: auto;
+    padding: 0 0 1 0;
+}
+
+#models-effort-desc {
+    height: auto;
+    padding-bottom: 1;
+}

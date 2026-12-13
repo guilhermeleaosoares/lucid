@@ -1,0 +1,50 @@
+# Copy to `examples/dream_lab/lucid.toml` and point `gguf_path` at your local model.
+# Use an <=8B dense model (e.g. Qwen3-4B-Instruct-2507) for local 8 GB VRAM /dream QLoRA runs.
+
+[paths]
+data_dir = ".lucid"
+default_domain = "coding"
+
+[model]
+base_name = "Qwen3-4B-Instruct-2507"
+hf_model_id = "Qwen/Qwen3-4B-Instruct-2507"
+gguf_path = "../../models/Qwen3-4B-Instruct-2507-Q4_K_M.gguf"
+server_binary = "llama-server"
+host = "127.0.0.1"
+port = 8089
+context_size = 32768
+kv_cache_type = "q8_0"
+gpu_layers = -1
+auto_fit = true
+fit_target_mib = 384
+threads = 0
+request_timeout_sec = 300
+effort = "medium"
+
+[context]
+active_budget_tokens = 24000
+system_budget_tokens = 1400
+memory_budget_tokens = 150
+max_active_memories = 3
+raw_turns_kept = 3
+compact_threshold = 0.75
+tool_output_max_lines = 25
+subagent_max_steps = 6
+subagent_summary_max_tokens = 300
+
+[tools]
+command_timeout_sec = 30
+max_output_bytes = 65536
+denied_paths = [".env", ".env.*", ".git/config", "*.pem", "*.key"]
+
+[sleep]
+auto_dream = false
+idle_minutes = 20
+min_episodes = 3
+lora_r = 16
+lora_alpha = 32
+learning_rate = 1.5e-4
+epochs = 3
+max_seq_length = 1024
+replay_ratio = 0.2
+convert_lora_script = ""

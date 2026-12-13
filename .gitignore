@@ -1,0 +1,43 @@
+# Python & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.tmp_pytest/
+
+# Local Lucid runtime data, SQLite DB, adapters, and machine-specific configs
+.lucid/
+lucid.toml
+.env
+.env.*
+*.pem
+*.key
+
+# Local model weights, GGUF shards, and llama.cpp binaries
+models/
+bin/
+*.gguf
+*.gguf_file
+*.safetensors
+
+# Local scratch, media, and pitch deck artifacts
+pitch/
+examples/qwen4_platformer/
+examples/dream_lab/index.html
+examples/dream_lab/game.js
+examples/dream_lab/sprites.js
+examples/dream_lab/style.css
+examples/dream_lab/_smoke*.js
+examples/dream_lab/tests/_smoke*.js
+examples/dream_lab/src/
+
+# OS & editor junk
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

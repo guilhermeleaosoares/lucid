@@ -1,0 +1,58 @@
+# Copy this file to `lucid.toml` and point `gguf_path` at your local GGUF model.
+# Lucid also works out-of-the-box without a model using `lucid --demo`.
+
+[paths]
+data_dir = ".lucid"
+default_domain = "coding"
+
+[model]
+# Example A (Recommended Wake powerhouse on 8 GB VRAM + 32 GB RAM):
+#   base_name = "Qwen4-35B-A3B-UD-IQ4_XS"
+#   hf_model_id = "Qwen/Qwen4-35B-A3B"
+#   gguf_path = "models/UD-IQ4_XS/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf"
+#
+# Example B (Fits BOTH 100% GPU Wake AND local 8 GB VRAM /dream QLoRA training):
+base_name = "Qwen3-4B-Instruct-2507"
+hf_model_id = "Qwen/Qwen3-4B-Instruct-2507"
+gguf_path = "models/Qwen3-4B-Instruct-2507-Q4_K_M.gguf"
+server_binary = "llama-server"
+host = "127.0.0.1"
+port = 8089
+context_size = 32768
+kv_cache_type = "q8_0"
+# -1 = auto VRAM-aware fit (uses --fit on for dense models, dynamic -ncmoe/-cmoe + MTP for Qwen4)
+gpu_layers = -1
+auto_fit = true
+fit_target_mib = 384
+# 0 = auto physical CPU cores
+threads = 0
+request_timeout_sec = 300
+effort = "medium"
+
+[context]
+active_budget_tokens = 24000
+system_budget_tokens = 1400
+memory_budget_tokens = 150
+max_active_memories = 3
+raw_turns_kept = 3
+compact_threshold = 0.75
+tool_output_max_lines = 25
+subagent_max_steps = 6
+subagent_summary_max_tokens = 300
+
+[tools]
+command_timeout_sec = 30
+max_output_bytes = 65536
+denied_paths = [".env", ".env.*", ".git/config", "*.pem", "*.key"]
+
+[sleep]
+auto_dream = false
+idle_minutes = 20
+min_episodes = 5
+lora_r = 16
+lora_alpha = 32
+learning_rate = 1.5e-4
+epochs = 3
+max_seq_length = 2048
+replay_ratio = 0.2
+convert_lora_script = ""

@@ -1,0 +1,60 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lucid-agent"
+version = "0.1.0"
+description = "Local self-improving CLI coding agent with fast working memory, LoRA sleep consolidation, progressive skills, and MCP support."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Guilherme Leao Soares" }]
+requires-python = ">=3.11"
+keywords = ["llm", "local-ai", "coding-agent", "lora", "qlora", "mcp", "textual", "llama-cpp"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Software Development :: Code Generators",
+]
+dependencies = [
+    "textual>=1.0.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/guilhermeleaosoares/lucid"
+Repository = "https://github.com/guilhermeleaosoares/lucid"
+Issues = "https://github.com/guilhermeleaosoares/lucid/issues"
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "pytest-asyncio>=0.23",
+]
+train = [
+    "torch",
+    "transformers>=4.48",
+    "peft>=0.14",
+    "trl>=0.12",
+    "bitsandbytes>=0.45",
+    "datasets",
+    "accelerate",
+    "gguf>=0.14",
+]
+
+[project.scripts]
+lucid = "lucid.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+lucid = ["ui/*.tcss", "builtin_skills/*/SKILL.md"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"

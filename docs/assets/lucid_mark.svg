@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 132 128" width="528" height="512" fill="none">
+  <defs>
+    <linearGradient id="lucidSynapseGrad" x1="8" y1="10" x2="124" y2="118" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#00C6F0"/>
+      <stop offset="48%" stop-color="#0A8FF5"/>
+      <stop offset="100%" stop-color="#1652F0"/>
+    </linearGradient>
+  </defs>
+  <!-- Presynaptic rising action-potential spike -->
+  <path d="M 10 68 C 22 68, 28 65, 34 51 C 40 36, 45 10, 53 10 C 59.5 10, 63.5 29, 66.5 46"
+        stroke="url(#lucidSynapseGrad)" stroke-width="11" stroke-linecap="round" fill="none"/>
+  <!-- Floating synaptic impulse node inside cleft -->
+  <circle cx="70.5" cy="64" r="6.2" fill="url(#lucidSynapseGrad)"/>
+  <!-- Postsynaptic refractory trough & recovery -->
+  <path d="M 74.5 82 C 77.5 100, 81.5 118, 88.5 118 C 96.5 118, 101.5 68, 116 68 L 124 68"
+        stroke="url(#lucidSynapseGrad)" stroke-width="11" stroke-linecap="round" fill="none"/>
+</svg>

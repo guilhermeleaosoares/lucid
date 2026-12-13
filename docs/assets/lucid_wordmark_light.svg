@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 404 128" width="1212" height="384" fill="none">
+  <defs>
+    <linearGradient id="lucidWaveLight" x1="8" y1="10" x2="124" y2="118" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#00C6F0"/>
+      <stop offset="48%" stop-color="#0A8FF5"/>
+      <stop offset="100%" stop-color="#1652F0"/>
+    </linearGradient>
+    <linearGradient id="lucidDotLight" x1="317" y1="30" x2="329" y2="42" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#00C6F0"/>
+      <stop offset="100%" stop-color="#1652F0"/>
+    </linearGradient>
+  </defs>
+  <!-- Synaptic action-potential neural wave mark -->
+  <path d="M 8 68 C 20 68, 26 65, 32 51 C 38 36, 43 10, 51 10 C 57.5 10, 61.5 29, 64.5 46"
+        stroke="url(#lucidWaveLight)" stroke-width="11" stroke-linecap="round" fill="none"/>
+  <circle cx="68.5" cy="64" r="6.2" fill="url(#lucidWaveLight)"/>
+  <path d="M 72.5 82 C 75.5 100, 79.5 118, 86.5 118 C 94.5 118, 99.5 68, 114 68 L 122 68"
+        stroke="url(#lucidWaveLight)" stroke-width="11" stroke-linecap="round" fill="none"/>
+  <!-- Custom geometric vector logotype: Lucid -->
+  <g fill="#141A24">
+    <path d="M 152 32 L 161.6 32 L 161.6 77.6 Q 161.6 83 167 83 L 193.5 83 L 190.5 92 L 164 92 C 155.8 92 152 87.6 152 79.4 Z"/>
+    <path d="M 204 49 L 213.4 49 L 213.4 73.5 C 213.4 81.2 218.2 84.6 226.4 84.6 C 234.6 84.6 239.4 81.2 239.4 73.5 L 239.4 49 L 248.8 49 L 248.8 92 L 240.1 92 L 240.1 86.2 C 236.1 90.8 230.6 93 224 93 C 211.3 93 204 85.8 204 73.4 Z"/>
+    <path d="M 304.2 60.8 C 301 52.8 293.8 48.4 284 48.4 C 269.6 48.4 261.4 57.6 261.4 70.7 C 261.4 83.8 269.6 93 284 93 C 293.8 93 301 88.6 304.2 80.6 L 295.4 77.6 C 293.2 82.4 289.3 84.7 284.2 84.7 C 275.4 84.7 270.9 79.4 270.9 70.7 C 270.9 62 275.4 56.7 284.2 56.7 C 289.3 56.7 293.2 59 295.4 63.8 Z"/>
+    <path d="M 318.5 50.8 L 327.9 48.6 L 327.9 92 L 318.5 92 Z"/>
+    <path fill-rule="evenodd" d="M 378.8 32 L 388.2 32 L 388.2 92 L 379.5 92 L 379.5 86.2 C 375.5 90.8 370 93 362.9 93 C 349.3 93 340.8 83.8 340.8 70.7 C 340.8 57.6 349.3 48.4 362.9 48.4 C 370 48.4 375.5 50.7 378.8 55.2 Z M 364.4 56.7 C 355.4 56.7 350.3 62.2 350.3 70.7 C 350.3 79.2 355.4 84.7 364.4 84.7 C 373.4 84.7 378.8 79.2 378.8 70.7 C 378.8 62.2 373.4 56.7 364.4 56.7 Z"/>
+  </g>
+  <circle cx="323.2" cy="35.8" r="5.6" fill="url(#lucidDotLight)"/>
+</svg>
