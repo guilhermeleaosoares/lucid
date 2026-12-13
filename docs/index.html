@@ -19,7 +19,7 @@
   </script>
 </head>
 <body>
-  <!-- Persistent reactive 3D sapphire gemstone & frosted wave stage -->
+  <!-- Persistent reactive 3D sapphire gemstone & frosted glass wave stage -->
   <div class="stage-wrap" aria-hidden="true">
     <canvas id="lucid-stage"></canvas>
     <div class="stage-fallback" id="stage-fallback">
@@ -27,10 +27,10 @@
     </div>
   </div>
 
-  <!-- Quiet calibration header -->
+  <!-- Minimal top navigation (brand wordmark fades in smoothly once scrolled past the centered hero) -->
   <header class="site-header">
     <a class="brand-link" href="#top" aria-label="Lucid home">
-      <img src="assets/lucid_wordmark_light.svg" alt="Lucid" height="28">
+      <img src="assets/lucid_wordmark_light.svg" alt="Lucid" height="26">
     </a>
     <nav class="site-nav" aria-label="Primary">
       <a href="#why">Why it exists</a>
@@ -40,19 +40,51 @@
     </nav>
   </header>
 
+  <!-- Quiet right-edge optical chapter rail -->
+  <nav class="chapter-rail" aria-label="Page sections">
+    <a href="#top" class="rail-dot is-active" data-rail="hero" aria-label="Overview">
+      <span class="rail-label">Lucid</span>
+      <span class="rail-pip"></span>
+    </a>
+    <a href="#why" class="rail-dot" data-rail="why" aria-label="Why it exists">
+      <span class="rail-label">Why</span>
+      <span class="rail-pip"></span>
+    </a>
+    <a href="#how" class="rail-dot" data-rail="how" aria-label="How it works">
+      <span class="rail-label">How</span>
+      <span class="rail-pip"></span>
+    </a>
+    <a href="#worth" class="rail-dot" data-rail="worth" aria-label="Why it matters">
+      <span class="rail-label">Proof</span>
+      <span class="rail-pip"></span>
+    </a>
+  </nav>
+
   <main id="top">
-    <!-- Chapter 1: Hero — What Lucid is -->
+    <!-- Chapter 1: Front-and-center Lucid wordmark + interactive 3D optical sapphire sculpture -->
     <section class="chapter chapter-hero" data-chapter="hero">
-      <div class="col col-left">
-        <h1>A local coding agent that improves between sessions.</h1>
-        <p class="lead">
-          Lucid runs open-weight models directly on your GPU. It captures project conventions as fast working memory while you work, then consolidates verified sessions into lightweight LoRA adapters when you let it sleep.
+      <div class="hero-head">
+        <img
+          class="hero-wordmark"
+          src="assets/lucid_wordmark_light.svg"
+          alt="Lucid"
+          width="340"
+          height="108"
+        >
+        <h1 class="hero-tagline">A local coding agent that improves between sessions.</h1>
+      </div>
+
+      <div class="hero-stage-window" aria-hidden="true"></div>
+
+      <div class="hero-foot">
+        <p class="hero-lead">
+          Open-weight models on your GPU: fast working memory during Wake, verified LoRA weight consolidation while it sleeps.
         </p>
         <div class="hero-actions">
           <a class="btn btn-primary" href="#start">Install Lucid</a>
           <a class="btn btn-quiet" href="https://github.com/guilhermeleaosoares/lucid" target="_blank" rel="noopener">Read source on GitHub</a>
         </div>
-        <p class="drag-note">Drag anywhere on the crystal to inspect it, or scroll to trace a consolidation cycle.</p>
+        <p class="drag-note">Drag the crystal to rotate, click to send a consolidation wave, or scroll to explore.</p>
       </div>
     </section>
 
@@ -61,7 +93,7 @@
       <div class="col col-left">
         <h2>Local models forget everything the moment a session closes.</h2>
         <p>
-          Every new chat starts from zero. Teams try to work around that by pasting larger instruction files into every prompt, which crowds out working context and degrades reasoning on smaller local models.
+          Every new chat starts from zero. Teams work around that by pasting larger instruction files into every prompt, which crowds out working context and degrades reasoning on smaller local models.
         </p>
         <p>
           Cloud subscriptions remember a little more, but your repositories, command histories, and internal conventions leave your machine—and you still cannot shape the model's weights around the codebase you actually maintain.
@@ -69,11 +101,11 @@
         <dl class="contrast-list">
           <div class="contrast-row">
             <dt>Static prompt files</dt>
-            <dd>Grow until they eat half your context window and get ignored halfway through a multi-file task.</dd>
+            <dd>Grow until they consume half your context window and get ignored halfway through a multi-file task.</dd>
           </div>
           <div class="contrast-row">
             <dt>Stateless local chats</dt>
-            <dd>Repeat the same build command mistakes and project quirks every single morning.</dd>
+            <dd>Repeat the same build command mistakes and repository quirks every single morning.</dd>
           </div>
           <div class="contrast-row">
             <dt>Lucid</dt>
@@ -83,12 +115,12 @@
       </div>
     </section>
 
-    <!-- Chapter 3: How it works (true 3-step sequence; text shifts right while 3D crystal moves left) -->
+    <!-- Chapter 3: How it works (3-step sequence + 3D perspective-reactive CLI specimen) -->
     <section class="chapter chapter-how" id="how" data-chapter="how">
       <div class="col col-right">
         <h2>Two learning speeds, separated by a strict gate.</h2>
         <p>
-          Select a phase below—or keep scrolling—to see how Lucid moves a lesson from short-term context into permanent adapter weights.
+          Select a phase below—or keep scrolling—to trace how Lucid moves a lesson from short-term context into permanent adapter weights.
         </p>
 
         <ol class="phase-list interactive-panel" role="tablist" aria-label="Lucid learning loop">
@@ -129,13 +161,13 @@
           </li>
         </ol>
 
-        <div class="terminal-specimen interactive-panel" aria-live="polite">
+        <div class="terminal-specimen glass-tilt interactive-panel" aria-live="polite">
           <div class="specimen-bar">
             <span class="specimen-title" id="specimen-title">wake / coding v1</span>
             <span class="specimen-metric" id="specimen-metric">22.4 tok/s at 32K context</span>
           </div>
           <pre class="specimen-code" id="specimen-code"><code>│ Add progressive boss scaling and a reusable sprite skill
-  ┊ Loading workspace files and checking active memories
+  ┊ Checking workspace files and 2 active recovery memories
   ● read_lines   js/world.js (1-120)
   ● load_skill   skill-creator
   ● write_file   .lucid/skills/pixel-sprites/SKILL.md
@@ -153,28 +185,28 @@
         </p>
 
         <div class="metrics-grid">
-          <div class="metric">
+          <div class="metric glass-tilt interactive-panel">
             <div class="metric-val">8 GB</div>
-            <div class="metric-desc">VRAM ceiling (tested on an RTX 3070 with free-VRAM-aware offloading)</div>
+            <div class="metric-desc">VRAM ceiling tested on an RTX 3070 with free-VRAM-aware offloading</div>
           </div>
-          <div class="metric">
+          <div class="metric glass-tilt interactive-panel">
             <div class="metric-val">22.4 tok/s</div>
             <div class="metric-desc">Measured Qwen4-35B-A3B decode at 32,768 context with built-in MTP</div>
           </div>
-          <div class="metric">
+          <div class="metric glass-tilt interactive-panel">
             <div class="metric-val">63 MB</div>
             <div class="metric-desc">Versioned GGUF LoRA adapter you can switch or roll back in <code>/models</code></div>
           </div>
-          <div class="metric">
+          <div class="metric glass-tilt interactive-panel">
             <div class="metric-val">0 bytes</div>
-            <div class="metric-desc">Code or session history sent off your machine</div>
+            <div class="metric-desc">Code or session history ever transmitted off your machine</div>
           </div>
         </div>
 
         <div class="install-block interactive-panel" id="start">
           <h3>Try it in two minutes</h3>
           <p class="install-note">Runs immediately in zero-GPU demo mode, or point <code>lucid.toml</code> at any local GGUF.</p>
-          <div class="cmd-box">
+          <div class="cmd-box glass-tilt">
             <div class="cmd-bar">
               <span class="cmd-label">shell</span>
               <button type="button" class="copy-btn" id="copy-btn" aria-label="Copy install commands">Copy</button>

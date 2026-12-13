@@ -39,6 +39,7 @@ const SPECIMENS = {
 
 const canvas = document.getElementById('lucid-stage');
 const stageWrap = document.querySelector('.stage-wrap');
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const sceneCtrl = initLucidScene(canvas, {
   onReady() {
@@ -50,12 +51,47 @@ if (!sceneCtrl) {
   stageWrap.classList.add('is-fallback');
 }
 
-// Continuous scroll choreography mapping document scroll -> 3D crystal pose
+// Chapter tracking, header reveal, and continuous 3D scroll choreography
+const chapters = Array.from(document.querySelectorAll('.chapter'));
+const railDots = Array.from(document.querySelectorAll('.rail-dot'));
+const howSection = document.getElementById('how');
+let userPinnedStage = false;
+let currentStage = 'wake';
+
+function updateActiveRail() {
+  const probeY = window.scrollY + window.innerHeight * 0.42;
+  let activeKey = 'hero';
+  for (const ch of chapters) {
+    if (probeY >= ch.offsetTop) {
+      activeKey = ch.dataset.chapter || activeKey;
+    }
+  }
+  for (const dot of railDots) {
+    dot.classList.toggle('is-active', dot.dataset.rail === activeKey);
+  }
+}
+
 function syncScroll() {
+  const scrollY = window.scrollY;
+  document.body.classList.toggle('is-scrolled', scrollY > 140);
+  updateActiveRail();
+
   if (!sceneCtrl) return;
   const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-  const progress = window.scrollY / maxScroll;
-  sceneCtrl.setScrollProgress(progress);
+  sceneCtrl.setScrollProgress(scrollY / maxScroll);
+
+  // When scrolling inside Chapter 3 without a manual tab lock, auto-step Wake -> Sleep -> Gate
+  if (howSection && !userPinnedStage) {
+    const rect = howSection.getBoundingClientRect();
+    const vh = window.innerHeight;
+    if (rect.top < vh * 0.65 && rect.bottom > vh * 0.25) {
+      const sub = (vh * 0.5 - rect.top) / Math.max(1, rect.height * 0.72);
+      const nextStage = sub < 0.36 ? 'wake' : sub < 0.72 ? 'sleep' : 'gate';
+      if (nextStage !== currentStage) {
+        activatePhase(nextStage, { userTriggered: false, sync3D: true });
+      }
+    }
+  }
 }
 
 window.addEventListener('scroll', syncScroll, { passive: true });
@@ -68,7 +104,8 @@ const titleEl = document.getElementById('specimen-title');
 const metricEl = document.getElementById('specimen-metric');
 const codeEl = document.getElementById('specimen-code');
 
-function activatePhase(stage, { userTriggered = false } = {}) {
+function activatePhase(stage, { userTriggered = false, sync3D = false } = {}) {
+  currentStage = stage;
   for (const item of phaseItems) {
     const active = item.dataset.stage === stage;
     item.classList.toggle('is-active', active);
@@ -81,7 +118,7 @@ function activatePhase(stage, { userTriggered = false } = {}) {
     metricEl.textContent = spec.metric;
     codeEl.textContent = spec.code;
   }
-  if (sceneCtrl && userTriggered) {
+  if (sceneCtrl && (userTriggered || sync3D)) {
     sceneCtrl.setStageMode(stage);
   }
 }
@@ -90,24 +127,52 @@ for (const item of phaseItems) {
   const btn = item.querySelector('.phase-trigger');
   if (!btn) continue;
   btn.addEventListener('click', () => {
+    userPinnedStage = true;
     activatePhase(item.dataset.stage, { userTriggered: true });
   });
 }
 
-// Reset stage mode back to continuous scroll choreography when leaving Chapter 3
-const howSection = document.getElementById('how');
+// Release Chapter 3 stage override smoothly when scrolling out of Chapter 3
 if (howSection && 'IntersectionObserver' in window) {
   const obs = new IntersectionObserver(
     (entries) => {
       for (const entry of entries) {
-        if (!entry.isIntersecting && sceneCtrl) {
-          sceneCtrl.setStageMode('auto');
+        if (!entry.isIntersecting) {
+          userPinnedStage = false;
+          if (sceneCtrl) sceneCtrl.setStageMode('auto');
         }
       }
     },
-    { threshold: 0.15 }
+    { threshold: 0.12 }
   );
   obs.observe(howSection);
+}
+
+// Tactile 3D pointer perspective tilt + cursor specular sheen on optical glass panels
+if (!reducedMotion) {
+  const tiltEls = Array.from(document.querySelectorAll('.glass-tilt'));
+  for (const el of tiltEls) {
+    el.addEventListener('pointermove', (e) => {
+      const r = el.getBoundingClientRect();
+      const px = (e.clientX - r.left) / Math.max(1, r.width);
+      const py = (e.clientY - r.top) / Math.max(1, r.height);
+      const rx = (0.5 - py) * 7.5;
+      const ry = (px - 0.5) * 9.0;
+      el.style.setProperty('--rx', `${rx.toFixed(2)}deg`);
+      el.style.setProperty('--ry', `${ry.toFixed(2)}deg`);
+      el.style.setProperty('--mx', `${(px * 100).toFixed(1)}%`);
+      el.style.setProperty('--my', `${(py * 100).toFixed(1)}%`);
+    });
+    el.addEventListener('pointerleave', () => {
+      el.style.setProperty('--rx', '0deg');
+      el.style.setProperty('--ry', '0deg');
+    });
+    if (el.classList.contains('metric')) {
+      el.addEventListener('click', () => {
+        if (sceneCtrl) sceneCtrl.triggerPulse();
+      });
+    }
+  }
 }
 
 // Copy install snippet button
