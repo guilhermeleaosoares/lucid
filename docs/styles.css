@@ -646,9 +646,9 @@ code {
 
 .cmd-box pre {
   margin: 0;
-  padding: 14px 16px;
+  padding: 13px 14px;
   font-family: var(--font-mono);
-  font-size: 0.83rem;
+  font-size: 0.74rem;
   line-height: 1.65;
   overflow-x: auto;
 }
