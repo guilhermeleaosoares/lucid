@@ -52,6 +52,24 @@ if (!sceneCtrl) {
   stageWrap.classList.add('is-fallback');
 }
 
+// Slide-up scroll reveal choreography so page elements rise cleanly over the living pillar floor
+const slideEls = Array.from(document.querySelectorAll('.slide-up'));
+if (reducedMotion || !('IntersectionObserver' in window)) {
+  for (const el of slideEls) el.classList.add('is-visible');
+} else {
+  const revealObs = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+        }
+      }
+    },
+    { threshold: 0.08, rootMargin: '0px 0px -30px 0px' }
+  );
+  for (const el of slideEls) revealObs.observe(el);
+}
+
 const chapters = Array.from(document.querySelectorAll('.chapter'));
 const railDots = Array.from(document.querySelectorAll('.rail-dot'));
 const howSection = document.getElementById('how');
@@ -95,9 +113,10 @@ function syncScroll() {
   sceneCtrl.setScrollState({
     progress: scrollY / maxScroll,
     heroExit,
+    scrollY,
   });
 
-  // Strictly scope Chapter 3 Wake/Sleep/Gate 3D modes to while #how is actually in view
+  // Scope Chapter 3 Wake/Sleep/Gate 3D modes strictly while #how is in view
   if (howSection) {
     const rect = howSection.getBoundingClientRect();
     const inHow = rect.top < vh * 0.55 && rect.bottom > vh * 0.35;
@@ -155,7 +174,7 @@ for (const item of phaseItems) {
   });
 }
 
-// Tactile 3D pointer perspective tilt + cursor specular sheen on optical glass panels
+// Tactile 3D pointer perspective tilt + cursor specular blue frost sheen on foggy glass cards
 if (!reducedMotion) {
   const tiltEls = Array.from(document.querySelectorAll('.glass-tilt'));
   for (const el of tiltEls) {
@@ -163,14 +182,16 @@ if (!reducedMotion) {
       const r = el.getBoundingClientRect();
       const px = (e.clientX - r.left) / Math.max(1, r.width);
       const py = (e.clientY - r.top) / Math.max(1, r.height);
-      const rx = (0.5 - py) * 7.0;
-      const ry = (px - 0.5) * 8.5;
+      const rx = (0.5 - py) * 6.0;
+      const ry = (px - 0.5) * 7.5;
+      el.classList.add('is-tilting');
       el.style.setProperty('--rx', `${rx.toFixed(2)}deg`);
       el.style.setProperty('--ry', `${ry.toFixed(2)}deg`);
       el.style.setProperty('--mx', `${(px * 100).toFixed(1)}%`);
       el.style.setProperty('--my', `${(py * 100).toFixed(1)}%`);
     });
     el.addEventListener('pointerleave', () => {
+      el.classList.remove('is-tilting');
       el.style.setProperty('--rx', '0deg');
       el.style.setProperty('--ry', '0deg');
     });

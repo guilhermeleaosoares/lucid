@@ -19,7 +19,7 @@
   </script>
 </head>
 <body>
-  <!-- Persistent reactive 3D sapphire gemstone & frosted glass wave stage -->
+  <!-- Persistent reactive 3D sapphire sculpture & living architectural pillar floor -->
   <div class="stage-wrap" aria-hidden="true">
     <canvas id="lucid-stage"></canvas>
     <div class="stage-fallback" id="stage-fallback">
@@ -27,7 +27,7 @@
     </div>
   </div>
 
-  <!-- Minimal top navigation (brand wordmark fades in smoothly once scrolled past the centered hero) -->
+  <!-- Minimal top navigation (brand wordmark fades in once scrolled past centered hero) -->
   <header class="site-header">
     <a class="brand-link" href="#top" aria-label="Lucid home">
       <img src="assets/lucid_wordmark_light.svg" alt="Lucid" height="26">
@@ -61,7 +61,7 @@
   </nav>
 
   <main id="top">
-    <!-- Chapter 1: Front-and-center Lucid wordmark + interactive 3D optical sapphire sculpture -->
+    <!-- Chapter 1: Front-and-center Lucid wordmark + embedded sapphire sculpture & reactive floor -->
     <section class="chapter chapter-hero" data-chapter="hero">
       <div class="hero-head">
         <img
@@ -81,21 +81,21 @@
           <a class="btn btn-primary" href="#start">Install Lucid</a>
           <a class="btn btn-quiet" href="https://github.com/guilhermeleaosoares/lucid" target="_blank" rel="noopener">Read source on GitHub</a>
         </div>
-        <p class="drag-note">Drag the sculpture to rotate, click to send a wave, or scroll to trace a consolidation cycle.</p>
+        <p class="drag-note">Drag the sculpture to rotate, click the floor to send a wave, or scroll to explore.</p>
       </div>
     </section>
 
     <!-- Chapter 2: Why it exists -->
     <section class="chapter chapter-why" id="why" data-chapter="why">
       <div class="col col-left">
-        <h2>Local models forget everything the moment a session closes.</h2>
-        <p>
+        <h2 class="slide-up">Local models forget everything the moment a session closes.</h2>
+        <p class="slide-up" data-delay="1">
           Every new chat starts from zero. Teams work around that by pasting larger instruction files into every prompt, which crowds out working context and degrades reasoning on smaller local models.
         </p>
-        <p>
+        <p class="slide-up" data-delay="2">
           Cloud subscriptions remember a little more, but your repositories, command histories, and internal conventions leave your machine—and you still cannot shape the model's weights around the codebase you actually maintain.
         </p>
-        <dl class="contrast-list">
+        <dl class="contrast-list foggy-card glass-tilt interactive-panel slide-up" data-delay="3">
           <div class="contrast-row">
             <dt>Static prompt files</dt>
             <dd>Grow until they consume half your context window and get ignored halfway through a multi-file task.</dd>
@@ -112,15 +112,15 @@
       </div>
     </section>
 
-    <!-- Chapter 3: How it works (3-step sequence + 3D perspective-reactive CLI specimen) -->
+    <!-- Chapter 3: How it works -->
     <section class="chapter chapter-how" id="how" data-chapter="how">
       <div class="col col-right">
-        <h2>Two learning speeds, separated by a strict gate.</h2>
-        <p>
+        <h2 class="slide-up">Two learning speeds, separated by a strict gate.</h2>
+        <p class="slide-up" data-delay="1">
           Select a phase below—or keep scrolling—to trace how Lucid moves a lesson from short-term context into permanent adapter weights.
         </p>
 
-        <ol class="phase-list interactive-panel" role="tablist" aria-label="Lucid learning loop">
+        <ol class="phase-list foggy-card interactive-panel slide-up" data-delay="2" role="tablist" aria-label="Lucid learning loop">
           <li class="phase-item is-active" data-stage="wake">
             <button type="button" class="phase-trigger" role="tab" aria-selected="true">
               <span class="phase-num">1</span>
@@ -158,7 +158,7 @@
           </li>
         </ol>
 
-        <div class="terminal-specimen glass-tilt interactive-panel" aria-live="polite">
+        <div class="terminal-specimen foggy-card glass-tilt interactive-panel slide-up" data-delay="3" aria-live="polite">
           <div class="specimen-bar">
             <span class="specimen-title" id="specimen-title">wake / coding v1</span>
             <span class="specimen-metric" id="specimen-metric">22.4 tok/s at 32K context</span>
@@ -176,34 +176,34 @@
     <!-- Chapter 4: Why it's worth it + Start -->
     <section class="chapter chapter-worth" id="worth" data-chapter="worth">
       <div class="col col-left">
-        <h2>Measured on consumer hardware you already own.</h2>
-        <p>
+        <h2 class="slide-up">Measured on consumer hardware you already own.</h2>
+        <p class="slide-up" data-delay="1">
           Lucid is engineered around an ordinary 8 GB desktop GPU—no multi-GPU cluster, no per-token API meter, and no opaque background telemetry.
         </p>
 
         <div class="metrics-grid">
-          <div class="metric glass-tilt interactive-panel">
+          <div class="metric foggy-card glass-tilt interactive-panel slide-up" data-delay="1">
             <div class="metric-val">8 GB</div>
             <div class="metric-desc">VRAM ceiling tested on an RTX 3070 with free-VRAM-aware offloading</div>
           </div>
-          <div class="metric glass-tilt interactive-panel">
+          <div class="metric foggy-card glass-tilt interactive-panel slide-up" data-delay="2">
             <div class="metric-val">22.4 tok/s</div>
             <div class="metric-desc">Measured Qwen4-35B-A3B decode at 32,768 context with built-in MTP</div>
           </div>
-          <div class="metric glass-tilt interactive-panel">
+          <div class="metric foggy-card glass-tilt interactive-panel slide-up" data-delay="2">
             <div class="metric-val">63 MB</div>
             <div class="metric-desc">Versioned GGUF LoRA adapter you can switch or roll back in <code>/models</code></div>
           </div>
-          <div class="metric glass-tilt interactive-panel">
+          <div class="metric foggy-card glass-tilt interactive-panel slide-up" data-delay="3">
             <div class="metric-val">0 bytes</div>
             <div class="metric-desc">Code or session history ever transmitted off your machine</div>
           </div>
         </div>
 
-        <div class="install-block interactive-panel" id="start">
+        <div class="install-block interactive-panel slide-up" data-delay="3" id="start">
           <h3>Try it in two minutes</h3>
           <p class="install-note">Runs immediately in zero-GPU demo mode, or point <code>lucid.toml</code> at any local GGUF.</p>
-          <div class="cmd-box glass-tilt">
+          <div class="cmd-box foggy-card glass-tilt">
             <div class="cmd-bar">
               <span class="cmd-label">shell</span>
               <button type="button" class="copy-btn" id="copy-btn" aria-label="Copy install commands">Copy</button>

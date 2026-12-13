@@ -1,14 +1,15 @@
 :root {
-  --canvas: #F4F6F8;
-  --surface: #E7ECF1;
-  --surface-glass: rgba(249, 251, 253, 0.72);
-  --rule: rgba(196, 209, 224, 0.78);
+  --canvas: #F3F6FA;
+  --surface: rgba(235, 241, 248, 0.62);
+  --foggy-bg: rgba(246, 249, 253, 0.52);
+  --foggy-bg-hover: rgba(250, 252, 255, 0.68);
+  --rule: rgba(190, 206, 224, 0.58);
   --ink: #111824;
-  --muted: #4E5D70;
+  --muted: #4C5B6E;
   --cobalt: #1652F0;
   --cobalt-deep: #0E3CC0;
   --cyan: #00B4E6;
-  --emerald: #157A4B;
+  --emerald: #0D8C5A;
   --font-sans: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-mono: 'IBM Plex Mono', 'Cascadia Mono', 'SFMono-Regular', Consolas, monospace;
 }
@@ -45,7 +46,7 @@ body.is-dragging-3d {
   user-select: none;
 }
 
-/* Sticky full-viewport WebGL optical studio stage */
+/* Sticky full-viewport WebGL optical studio stage & living pillar floor */
 .stage-wrap {
   position: fixed;
   inset: 0;
@@ -72,7 +73,7 @@ body.is-dragging-3d {
   display: block;
 }
 
-/* Minimal fixed navigation bar */
+/* Minimal seamless top navigation (no hard divider bar interrupting the space) */
 .site-header {
   position: fixed;
   top: 0;
@@ -83,16 +84,14 @@ body.is-dragging-3d {
   align-items: center;
   justify-content: space-between;
   padding: 16px clamp(20px, 5vw, 64px);
-  background: rgba(244, 246, 248, 0.0);
-  border-bottom: 1px solid transparent;
-  transition: background-color 240ms ease, border-color 240ms ease, backdrop-filter 240ms ease;
+  background: rgba(242, 245, 248, 0.0);
+  transition: background-color 240ms ease, backdrop-filter 240ms ease;
 }
 
 body.is-scrolled .site-header {
-  background: rgba(244, 246, 248, 0.78);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border-bottom-color: rgba(208, 217, 227, 0.72);
+  background: rgba(242, 245, 248, 0.62);
+  backdrop-filter: blur(18px) saturate(130%);
+  -webkit-backdrop-filter: blur(18px) saturate(130%);
 }
 
 .brand-link {
@@ -134,9 +133,10 @@ body.is-scrolled .brand-link {
   color: var(--cobalt);
   padding: 6px 14px;
   border: 1px solid rgba(22, 82, 240, 0.28);
-  border-radius: 6px;
-  background: rgba(255, 255, 255, 0.52);
-  backdrop-filter: blur(8px);
+  border-radius: 7px;
+  background: rgba(248, 251, 255, 0.56);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
 }
 
 .site-nav .nav-cta:hover,
@@ -206,7 +206,7 @@ body.is-scrolled .brand-link {
   box-shadow: 0 0 0 4px rgba(22, 82, 240, 0.16);
 }
 
-/* Main narrative layer over the WebGL stage */
+/* Main seamless narrative layer (zero horizontal page-break rules!) */
 main {
   position: relative;
   z-index: 5;
@@ -217,15 +217,11 @@ main {
   min-height: 92vh;
   display: flex;
   align-items: center;
-  padding: 108px clamp(24px, 6vw, 88px) 84px;
-}
-
-.chapter + .chapter {
-  border-top: 1px solid rgba(208, 217, 227, 0.5);
+  padding: 108px clamp(24px, 6vw, 88px) 92px;
 }
 
 .col {
-  width: min(490px, 43vw);
+  width: min(492px, 43vw);
   pointer-events: auto;
 }
 
@@ -237,7 +233,26 @@ main {
   margin-left: auto;
 }
 
-/* Chapter 1: Centered Wordmark + Open Optical Crystal Stage (never overflows short viewports) */
+/* Slide-up entrance choreography so page elements rise cleanly over the living floor */
+.slide-up {
+  opacity: 0;
+  transform: translateY(34px);
+  transition:
+    opacity 640ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 720ms cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
+}
+
+.slide-up[data-delay="1"] { transition-delay: 70ms; }
+.slide-up[data-delay="2"] { transition-delay: 140ms; }
+.slide-up[data-delay="3"] { transition-delay: 210ms; }
+
+.slide-up.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Chapter 1: Centered Wordmark + Open Optical Crystal Stage */
 .chapter-hero {
   height: 100svh;
   min-height: 580px;
@@ -246,7 +261,7 @@ main {
   justify-content: space-between;
   align-items: center;
   text-align: center;
-  padding: clamp(46px, 5.8vh, 72px) clamp(20px, 5vw, 64px) clamp(22px, 3.2vh, 38px);
+  padding: clamp(44px, 5.6vh, 70px) clamp(20px, 5vw, 64px) clamp(22px, 3.2vh, 38px);
 }
 
 .hero-head {
@@ -255,7 +270,6 @@ main {
   align-items: center;
   gap: 10px;
   pointer-events: none;
-  will-change: opacity, transform;
 }
 
 .hero-wordmark {
@@ -289,15 +303,7 @@ main {
   max-width: 580px;
   pointer-events: none;
   transition: opacity 140ms linear;
-  will-change: opacity, transform;
-}
-
-.hero-lead {
-  margin: 0;
-  font-size: 0.99rem;
-  line-height: 1.58;
-  color: #364558;
-  max-width: 60ch;
+  will-change: opacity;
 }
 
 .hero-actions,
@@ -320,10 +326,10 @@ main {
   color: var(--muted);
 }
 
-/* Editorial typography */
+/* Typography */
 h2 {
-  margin: 0 0 20px;
-  font-size: clamp(1.75rem, 3vw, 2.48rem);
+  margin: 0 0 18px;
+  font-size: clamp(1.75rem, 2.95vw, 2.46rem);
   font-weight: 600;
   line-height: 1.14;
   letter-spacing: -0.026em;
@@ -338,9 +344,9 @@ h3 {
 }
 
 p {
-  margin: 0 0 18px;
-  font-size: 1.02rem;
-  line-height: 1.65;
+  margin: 0 0 16px;
+  font-size: 1.01rem;
+  line-height: 1.64;
   color: var(--muted);
   max-width: 58ch;
 }
@@ -349,7 +355,7 @@ code {
   font-family: var(--font-mono);
   font-size: 0.88em;
   color: var(--ink);
-  background: rgba(231, 236, 241, 0.88);
+  background: rgba(230, 238, 247, 0.78);
   padding: 1px 5px;
   border-radius: 4px;
 }
@@ -362,9 +368,9 @@ code {
   padding: 10px 20px;
   font-size: 0.94rem;
   font-weight: 500;
-  border-radius: 7px;
+  border-radius: 8px;
   text-decoration: none;
-  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease, transform 150ms ease;
+  transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease, transform 160ms ease, box-shadow 180ms ease;
 }
 
 .btn:hover {
@@ -375,35 +381,74 @@ code {
   background: var(--cobalt);
   color: #ffffff;
   border: 1px solid var(--cobalt);
+  box-shadow: 0 6px 20px rgba(22, 82, 240, 0.22);
 }
 
 .btn-primary:hover,
 .btn-primary:focus-visible {
   background: var(--cobalt-deep);
   border-color: var(--cobalt-deep);
+  box-shadow: 0 8px 26px rgba(22, 82, 240, 0.34);
 }
 
 .btn-quiet {
-  background: rgba(255, 255, 255, 0.62);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  background: rgba(248, 251, 255, 0.56);
+  backdrop-filter: blur(18px) saturate(135%);
+  -webkit-backdrop-filter: blur(18px) saturate(135%);
   color: var(--ink);
-  border: 1px solid var(--rule);
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 4px 16px rgba(22, 82, 240, 0.06);
 }
 
 .btn-quiet:hover,
 .btn-quiet:focus-visible {
-  border-color: var(--ink);
-  background: rgba(255, 255, 255, 0.88);
+  border-color: rgba(22, 102, 248, 0.42);
+  background: rgba(252, 254, 255, 0.76);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 8px 22px rgba(22, 92, 240, 0.14);
 }
 
-/* Tactile 3D perspective-tilting optical glass surfaces */
-.glass-tilt {
+/* =========================================================================
+   MATTE FOGGY TRANSLUCID GLASS CARDS WITH AMBIENT + HOVER BLUE GLOW
+   ========================================================================= */
+.foggy-card {
   position: relative;
+  background: var(--foggy-bg);
+  backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.76);
+  border-radius: 12px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.88),
+    inset 0 0 24px rgba(255, 255, 255, 0.28),
+    0 6px 26px rgba(18, 62, 148, 0.06),
+    0 0 18px rgba(0, 178, 238, 0.06);
+  transition:
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 220ms ease,
+    border-color 220ms ease,
+    box-shadow 260ms ease,
+    opacity 640ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.foggy-card:hover {
+  background: var(--foggy-bg-hover);
+  border-color: rgba(28, 114, 252, 0.44);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.94),
+    inset 0 0 28px rgba(220, 240, 255, 0.34),
+    0 0 0 1px rgba(22, 102, 248, 0.18),
+    0 12px 36px rgba(22, 88, 240, 0.16),
+    0 0 28px rgba(0, 192, 248, 0.18);
+}
+
+/* Tactile 3D perspective tilt + cursor-tracking blue frosted sheen */
+.glass-tilt {
   transform-style: preserve-3d;
-  transform: perspective(960px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
-  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), border-color 200ms ease, background-color 200ms ease;
   will-change: transform;
+}
+
+.glass-tilt.is-tilting {
+  transform: perspective(960px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
 }
 
 .glass-tilt::after {
@@ -414,9 +459,9 @@ code {
   pointer-events: none;
   opacity: 0;
   background: radial-gradient(
-    260px circle at var(--mx, 50%) var(--my, 50%),
-    rgba(0, 180, 230, 0.14),
-    rgba(22, 82, 240, 0.04) 45%,
+    280px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(0, 186, 242, 0.20),
+    rgba(22, 92, 245, 0.07) 44%,
     transparent 72%
   );
   transition: opacity 220ms ease;
@@ -426,28 +471,26 @@ code {
   opacity: 1;
 }
 
-.glass-tilt:hover {
-  border-color: rgba(22, 82, 240, 0.34);
-}
-
-/* Chapter 2: Contrast list (hairline rows) */
+/* Chapter 2: Frosted matte glass contrast card */
 .contrast-list {
-  margin: 26px 0 0;
-  padding: 0;
-  border-top: 1px solid var(--rule);
+  margin: 22px 0 0;
+  padding: 6px 20px;
 }
 
 .contrast-row {
   display: grid;
-  grid-template-columns: 164px 1fr;
-  gap: 16px;
-  padding: 15px 0;
-  border-bottom: 1px solid var(--rule);
+  grid-template-columns: 152px 1fr;
+  gap: 14px;
+  padding: 14px 0;
+}
+
+.contrast-row + .contrast-row {
+  border-top: 1px solid rgba(188, 206, 226, 0.46);
 }
 
 .contrast-row dt {
   font-weight: 600;
-  font-size: 0.95rem;
+  font-size: 0.93rem;
   color: var(--ink);
 }
 
@@ -457,21 +500,20 @@ code {
 
 .contrast-row dd {
   margin: 0;
-  font-size: 0.94rem;
-  line-height: 1.55;
+  font-size: 0.92rem;
+  line-height: 1.54;
   color: var(--muted);
 }
 
-/* Chapter 3: Interactive 3-step sequence */
+/* Chapter 3: Interactive 3-step foggy glass panel */
 .phase-list {
   list-style: none;
-  margin: 22px 0 22px;
-  padding: 0;
-  border-top: 1px solid var(--rule);
+  margin: 20px 0 16px;
+  padding: 4px 16px;
 }
 
-.phase-item {
-  border-bottom: 1px solid var(--rule);
+.phase-item + .phase-item {
+  border-top: 1px solid rgba(188, 206, 226, 0.46);
 }
 
 .phase-trigger {
@@ -479,7 +521,7 @@ code {
   display: flex;
   align-items: baseline;
   gap: 14px;
-  padding: 15px 4px;
+  padding: 14px 4px;
   background: none;
   border: 0;
   text-align: left;
@@ -512,13 +554,13 @@ code {
 }
 
 .phase-heading {
-  font-size: 1.02rem;
+  font-size: 1.01rem;
   font-weight: 600;
 }
 
 .phase-body {
   display: none;
-  padding: 0 4px 16px 32px;
+  padding: 0 4px 15px 32px;
 }
 
 .phase-item.is-active .phase-body {
@@ -527,17 +569,12 @@ code {
 
 .phase-body p {
   margin: 0;
-  font-size: 0.94rem;
-  line-height: 1.6;
+  font-size: 0.93rem;
+  line-height: 1.58;
 }
 
 /* Live frosted-glass CLI specimen */
 .terminal-specimen {
-  background: var(--surface-glass);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid var(--rule);
-  border-radius: 10px;
   overflow: hidden;
 }
 
@@ -546,10 +583,10 @@ code {
   align-items: center;
   justify-content: space-between;
   padding: 9px 14px;
-  background: rgba(231, 236, 241, 0.72);
-  border-bottom: 1px solid var(--rule);
+  background: rgba(232, 240, 249, 0.56);
+  border-bottom: 1px solid rgba(190, 208, 226, 0.48);
   font-family: var(--font-mono);
-  font-size: 0.78rem;
+  font-size: 0.77rem;
 }
 
 .specimen-title {
@@ -577,7 +614,7 @@ code {
   font-size: inherit;
 }
 
-/* Chapter 4: Tactile frosted-glass hardware proof slabs & install console */
+/* Chapter 4: Foggy glass hardware proof slabs & install console */
 .metrics-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -586,12 +623,7 @@ code {
 }
 
 .metric {
-  padding: 14px 16px;
-  background: var(--surface-glass);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid var(--rule);
-  border-radius: 10px;
+  padding: 15px 16px;
   cursor: pointer;
 }
 
@@ -616,26 +648,21 @@ code {
 
 .install-note {
   font-size: 0.94rem;
-  margin-bottom: 14px;
+  margin-bottom: 12px;
 }
 
 .cmd-box {
-  background: var(--surface-glass);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid var(--rule);
-  border-radius: 10px;
   overflow: hidden;
-  margin-bottom: 20px;
+  margin-bottom: 18px;
 }
 
 .cmd-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 7px 12px 7px 16px;
-  background: rgba(231, 236, 241, 0.72);
-  border-bottom: 1px solid var(--rule);
+  padding: 7px 12px 7px 14px;
+  background: rgba(232, 240, 249, 0.56);
+  border-bottom: 1px solid rgba(190, 208, 226, 0.48);
 }
 
 .cmd-label {
@@ -665,26 +692,27 @@ code {
   font-size: 0.78rem;
   font-weight: 500;
   color: var(--ink);
-  background: rgba(255, 255, 255, 0.88);
-  border: 1px solid var(--rule);
+  background: rgba(255, 255, 255, 0.76);
+  border: 1px solid rgba(190, 208, 226, 0.7);
   border-radius: 5px;
   cursor: pointer;
-  transition: border-color 140ms ease, color 140ms ease;
+  transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease;
 }
 
 .copy-btn:hover,
 .copy-btn:focus-visible {
   border-color: var(--cobalt);
   color: var(--cobalt);
+  background: #ffffff;
 }
 
-/* Footer */
+/* Seamless frosted footer (no abrupt horizontal line) */
 .site-footer {
   position: relative;
   z-index: 5;
-  border-top: 1px solid var(--rule);
-  background: rgba(244, 246, 248, 0.88);
-  backdrop-filter: blur(10px);
+  background: rgba(242, 245, 248, 0.48);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
   padding: 26px clamp(20px, 6vw, 88px);
 }
 
@@ -714,8 +742,8 @@ code {
   }
 
   .stage-wrap {
-    top: 204px;
-    height: 33vh;
+    top: 196px;
+    height: 36vh;
     bottom: auto;
     mask-image: linear-gradient(to bottom, transparent 0%, black 8%, black 88%, transparent 100%);
     -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 8%, black 88%, transparent 100%);
@@ -723,8 +751,8 @@ code {
 
   .chapter {
     min-height: auto;
-    padding: 56px 20px 60px;
-    background: rgba(244, 246, 248, 0.94);
+    padding: 52px 20px 56px;
+    background: rgba(242, 245, 248, 0.86);
     pointer-events: auto;
   }
 
@@ -736,11 +764,11 @@ code {
     justify-content: flex-start;
     background: linear-gradient(
       to bottom,
-      #f4f6f8 0px,
-      #f4f6f8 196px,
-      rgba(244, 246, 248, 0.0) 216px,
-      rgba(244, 246, 248, 0.0) calc(204px + 31vh),
-      rgba(244, 246, 248, 0.96) calc(204px + 34vh)
+      #f2f5f8 0px,
+      #f2f5f8 190px,
+      rgba(242, 245, 248, 0.0) 210px,
+      rgba(242, 245, 248, 0.0) calc(196px + 33vh),
+      rgba(242, 245, 248, 0.92) calc(196px + 36vh)
     );
   }
 
@@ -755,7 +783,7 @@ code {
 
   .hero-stage-window {
     flex: 0 0 auto;
-    min-height: calc(34vh + 16px);
+    min-height: calc(36vh + 16px);
   }
 
   .col {
@@ -778,6 +806,12 @@ code {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  .slide-up {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
   }
 
   .glass-tilt {
