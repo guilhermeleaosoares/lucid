@@ -1,9 +1,9 @@
 :root {
   --canvas: #F3F6FA;
-  --surface: rgba(235, 241, 248, 0.62);
-  --foggy-bg: rgba(246, 249, 253, 0.52);
-  --foggy-bg-hover: rgba(250, 252, 255, 0.68);
-  --rule: rgba(190, 206, 224, 0.58);
+  --surface: rgba(235, 242, 250, 0.26);
+  --foggy-bg: rgba(255, 255, 255, 0.18);
+  --foggy-bg-hover: rgba(255, 255, 255, 0.28);
+  --rule: rgba(185, 206, 228, 0.42);
   --ink: #111824;
   --muted: #4C5B6E;
   --cobalt: #1652F0;
@@ -408,20 +408,20 @@ code {
 }
 
 /* =========================================================================
-   MATTE FOGGY TRANSLUCID GLASS CARDS WITH AMBIENT + HOVER BLUE GLOW
+   AIRY MATTE SEMITRANSPARENT DIFFUSED GLASS CARDS WITH BLUE HOVER GLOW
    ========================================================================= */
 .foggy-card {
   position: relative;
   background: var(--foggy-bg);
-  backdrop-filter: blur(22px) saturate(140%);
-  -webkit-backdrop-filter: blur(22px) saturate(140%);
-  border: 1px solid rgba(255, 255, 255, 0.76);
+  backdrop-filter: blur(18px) brightness(1.04) saturate(145%);
+  -webkit-backdrop-filter: blur(18px) brightness(1.04) saturate(145%);
+  border: 1px solid rgba(255, 255, 255, 0.60);
   border-radius: 12px;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.88),
-    inset 0 0 24px rgba(255, 255, 255, 0.28),
-    0 6px 26px rgba(18, 62, 148, 0.06),
-    0 0 18px rgba(0, 178, 238, 0.06);
+    inset 0 1px 1px rgba(255, 255, 255, 0.78),
+    inset 0 0 32px rgba(210, 236, 255, 0.16),
+    0 6px 26px rgba(18, 66, 152, 0.055),
+    0 0 20px rgba(0, 182, 242, 0.07);
   transition:
     transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
     background-color 220ms ease,
@@ -432,13 +432,13 @@ code {
 
 .foggy-card:hover {
   background: var(--foggy-bg-hover);
-  border-color: rgba(28, 114, 252, 0.44);
+  border-color: rgba(24, 114, 252, 0.46);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.94),
-    inset 0 0 28px rgba(220, 240, 255, 0.34),
-    0 0 0 1px rgba(22, 102, 248, 0.18),
-    0 12px 36px rgba(22, 88, 240, 0.16),
-    0 0 28px rgba(0, 192, 248, 0.18);
+    inset 0 1px 1px rgba(255, 255, 255, 0.88),
+    inset 0 0 36px rgba(190, 232, 255, 0.24),
+    0 0 0 1px rgba(22, 106, 248, 0.18),
+    0 12px 36px rgba(22, 88, 240, 0.17),
+    0 0 30px rgba(0, 196, 248, 0.22);
 }
 
 /* Tactile 3D perspective tilt + cursor-tracking blue frosted sheen */
@@ -583,8 +583,8 @@ code {
   align-items: center;
   justify-content: space-between;
   padding: 9px 14px;
-  background: rgba(232, 240, 249, 0.56);
-  border-bottom: 1px solid rgba(190, 208, 226, 0.48);
+  background: rgba(224, 238, 252, 0.24);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.48);
   font-family: var(--font-mono);
   font-size: 0.77rem;
 }
@@ -661,8 +661,8 @@ code {
   align-items: center;
   justify-content: space-between;
   padding: 7px 12px 7px 14px;
-  background: rgba(232, 240, 249, 0.56);
-  border-bottom: 1px solid rgba(190, 208, 226, 0.48);
+  background: rgba(224, 238, 252, 0.24);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.48);
 }
 
 .cmd-label {
@@ -710,9 +710,9 @@ code {
 .site-footer {
   position: relative;
   z-index: 5;
-  background: rgba(242, 245, 248, 0.48);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  background: rgba(243, 246, 250, 0.22);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
   padding: 26px clamp(20px, 6vw, 88px);
 }
 
