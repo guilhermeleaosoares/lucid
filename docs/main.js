@@ -110,15 +110,17 @@ function syncScroll() {
 
   if (!sceneCtrl) return;
   const maxScroll = Math.max(1, document.documentElement.scrollHeight - vh);
-  sceneCtrl.setScrollState({
-    progress: scrollY / maxScroll,
-    heroExit,
-    scrollY,
-  });
 
-  // Scope Chapter 3 Wake/Sleep/Gate 3D modes strictly while #how is in view
+  // Smooth emerald envelope: 1.0 across the entire #how page, fading smoothly back to sapphire during transitions
+  let howEmerald = 0;
   if (howSection) {
     const rect = howSection.getBoundingClientRect();
+    const clamp01 = (v) => Math.max(0, Math.min(1, v));
+    const smooth = (t) => t * t * (3 - 2 * t);
+    const enter = smooth(clamp01((vh * 0.85 - rect.top) / Math.max(1, vh * 0.65)));
+    const exit = smooth(clamp01((rect.bottom - vh * 0.12) / Math.max(1, vh * 0.60)));
+    howEmerald = enter * exit;
+
     const inHow = rect.top < vh * 0.55 && rect.bottom > vh * 0.35;
     if (inHow) {
       stageActiveInHow = true;
@@ -135,6 +137,12 @@ function syncScroll() {
       sceneCtrl.setStageMode('auto');
     }
   }
+
+  sceneCtrl.setScrollState({
+    progress: scrollY / maxScroll,
+    heroExit,
+    howEmerald,
+  });
 }
 
 window.addEventListener('scroll', syncScroll, { passive: true });

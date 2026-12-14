@@ -660,15 +660,16 @@ code {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 7px 12px 7px 14px;
+  padding: 9px 14px;
   background: rgba(224, 238, 252, 0.24);
   border-bottom: 1px solid rgba(255, 255, 255, 0.48);
+  font-family: var(--font-mono);
+  font-size: 0.77rem;
 }
 
 .cmd-label {
-  font-family: var(--font-mono);
-  font-size: 0.76rem;
-  color: var(--muted);
+  color: var(--cobalt);
+  font-weight: 500;
 }
 
 .cmd-box pre {
@@ -676,7 +677,8 @@ code {
   padding: 13px 14px;
   font-family: var(--font-mono);
   font-size: 0.74rem;
-  line-height: 1.65;
+  line-height: 1.62;
+  color: var(--ink);
   overflow-x: auto;
 }
 
@@ -687,13 +689,13 @@ code {
 }
 
 .copy-btn {
-  padding: 4px 12px;
-  font-family: var(--font-sans);
-  font-size: 0.78rem;
+  padding: 2px 9px;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
   font-weight: 500;
-  color: var(--ink);
-  background: rgba(255, 255, 255, 0.76);
-  border: 1px solid rgba(190, 208, 226, 0.7);
+  color: var(--muted);
+  background: rgba(255, 255, 255, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.54);
   border-radius: 5px;
   cursor: pointer;
   transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease;
@@ -701,9 +703,9 @@ code {
 
 .copy-btn:hover,
 .copy-btn:focus-visible {
-  border-color: var(--cobalt);
+  border-color: rgba(22, 102, 248, 0.44);
   color: var(--cobalt);
-  background: #ffffff;
+  background: rgba(255, 255, 255, 0.48);
 }
 
 /* Seamless frosted footer (no abrupt horizontal line) */

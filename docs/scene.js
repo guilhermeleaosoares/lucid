@@ -820,8 +820,8 @@ export function initLucidScene(canvas, { onReady, onInteract } = {}) {
     consolidateSpinTarget: 0,
     recoilTilt: 0,
     recoilTiltVel: 0,
-    // Temporary Recall Gate emerald crystal verification flash
-    emeraldFlashStart: -100,
+    // Scroll-driven emerald crystal state across the entire #how section (fades smoothly back to sapphire on exit)
+    howEmerald: 0,
     emeraldBlend: 0,
   };
 
@@ -1065,19 +1065,8 @@ export function initLucidScene(canvas, { onReady, onInteract } = {}) {
     }
     state.consolidateGlow = lerp(state.consolidateGlow, cTarget, 0.35);
 
-    // Temporary Recall Gate emerald crystal verification envelope (~2.2s green, then back to sapphire!)
-    const emAge = t - state.emeraldFlashStart;
-    let emTarget = 0.0;
-    if (emAge >= 0 && emAge < 3.9) {
-      if (emAge < 0.55) {
-        emTarget = smoothstep(emAge / 0.55);
-      } else if (emAge < 2.65) {
-        emTarget = 1.0;
-      } else {
-        emTarget = 1.0 - smoothstep((emAge - 2.65) / 1.25);
-      }
-    }
-    state.emeraldBlend = lerp(state.emeraldBlend, emTarget, 0.12);
+    // Smooth emerald transition across all of #how, fading gracefully back to royal sapphire during exit transition
+    state.emeraldBlend = lerp(state.emeraldBlend, state.howEmerald, 1 - Math.pow(0.90, dt * 60));
 
     frameCount++;
     if (state.pointerActive) {
@@ -1214,20 +1203,19 @@ export function initLucidScene(canvas, { onReady, onInteract } = {}) {
   rafId = requestAnimationFrame(renderFrame);
 
   return {
-    setScrollState({ progress, heroExit }) {
+    setScrollState({ progress, heroExit, howEmerald }) {
       state.scrollProgress = clamp(progress, 0, 1);
       state.heroExit = clamp(heroExit, 0, 1);
+      if (typeof howEmerald === 'number') {
+        state.howEmerald = clamp(howEmerald, 0, 1);
+      }
     },
     setStageMode(mode) {
-      const prev = state.stageMode;
       state.stageMode = mode;
-      if (mode === 'gate') {
-        state.emeraldFlashStart = (performance.now() - startTime) * 0.001;
-        spawnFloorClickWave(null, null);
-      } else if (mode === 'sleep') {
+      if (mode === 'sleep') {
         triggerGemConsolidation();
-      } else if (prev === 'gate' && mode !== 'gate') {
-        state.emeraldFlashStart = -100;
+      } else if (mode === 'gate') {
+        spawnFloorClickWave(null, null);
       }
     },
     triggerPulse() {
