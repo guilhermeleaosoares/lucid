@@ -332,58 +332,110 @@ function createRaytracedSapphireMaterial(planes) {
       return vec2(baseTrace, activeSignal);
     }
 
-    vec3 sampleStudioEnv(vec3 dir) {
+    // Crisp hard-edged studio softbox helper: sharp glossy glass reflections (zero fuzzy satin blur!)
+    float softbox(vec3 d, vec3 center, vec3 axisU, vec3 axisV, float halfU, float halfV, float edge) {
+      float dn = dot(d, center);
+      if (dn <= 0.0) return 0.0;
+      vec3 proj = d / max(dn, 0.25) - center;
+      float u = abs(dot(proj, axisU));
+      float v = abs(dot(proj, axisV));
+      return smoothstep(halfU + edge, halfU - edge, u) * smoothstep(halfV + edge, halfV - edge, v);
+    }
+
+    // Pure achromatic dielectric mirror reflection environment for ultra-flat polished crystal faces:
+    // crisp hard-edged studio softbox windows against clean dark contrast flags (glass polish, NOT metallic!)
+    vec3 sampleExternalMirrorEnv(vec3 dir) {
+      vec3 d = normalize(dir);
+      float sw = uTime * 0.35;
+
+      // Clean cool studio dome base (high-contrast dark-to-bright so glass facets pop sharply)
+      vec3 env = mix(vec3(0.03, 0.05, 0.10), vec3(0.32, 0.37, 0.44), smoothstep(-0.35, 0.85, d.y));
+
+      // 1. Primary overhead crisp rectangular studio softbox (pure glossy white glass reflection!)
+      vec3 kDir = normalize(uKeyDir);
+      vec3 kU = normalize(cross(vec3(0.0, 1.0, 0.0), kDir));
+      vec3 kV = cross(kDir, kU);
+      float boxKey = softbox(d, kDir, kU, kV, 0.30, 0.18, 0.018);
+
+      // 2. Overhead sky strip light
+      vec3 topDir = normalize(vec3(0.04, 0.94, 0.32));
+      vec3 topU = normalize(cross(vec3(0.0, 0.0, 1.0), topDir));
+      vec3 topV = cross(topDir, topU);
+      float boxTop = softbox(d, topDir, topU, topV, 0.42, 0.14, 0.015);
+
+      // 3. Crisp side accent rim-strip (gently breathes for living flat-mirror shimmer!)
+      vec3 sideDir = normalize(vec3(0.72 + 0.10 * sin(sw), 0.34 + 0.06 * cos(sw * 0.8), 0.60));
+      vec3 sideU = normalize(cross(vec3(0.0, 1.0, 0.0), sideDir));
+      vec3 sideV = cross(sideDir, sideU);
+      float boxSide = softbox(d, sideDir, sideU, sideV, 0.14, 0.36, 0.014);
+
+      // 4. Crisp secondary pinpoint flash strip on left flank
+      vec3 leftDir = normalize(vec3(-0.74 + 0.08 * cos(sw * 0.7), 0.22 + 0.08 * sin(sw * 0.9), 0.62));
+      vec3 leftU = normalize(cross(vec3(0.0, 1.0, 0.0), leftDir));
+      vec3 leftV = cross(leftDir, leftU);
+      float boxLeft = softbox(d, leftDir, leftU, leftV, 0.11, 0.28, 0.014);
+
+      // Pure achromatic white-ice specular polish (true dielectric crystal reflection!)
+      env += vec3(3.8, 3.9, 4.1) * boxKey * (1.0 + uBoost * 0.30);
+      env += vec3(3.2, 3.35, 3.55) * boxTop;
+      env += vec3(2.8, 3.0, 3.3) * boxSide;
+      env += vec3(2.4, 2.65, 3.0) * boxLeft;
+      return env;
+    }
+
+    // High-contrast crystal interior light stage (refracted & TIR-bounced through all 74 flat planes)
+    vec3 sampleInternalEnv(vec3 dir) {
       vec3 d = normalize(dir);
       float y = d.y;
       float az = atan(d.x, d.z);
+      float sw = uTime * 0.35;
 
-      vec3 zenith = vec3(1.02, 1.05, 1.10);
-      vec3 horizon = mix(vec3(0.04, 0.23, 0.88), vec3(0.02, 0.58, 0.36), uEmerald);
-      vec3 nadir = mix(vec3(0.008, 0.045, 0.32), vec3(0.008, 0.22, 0.13), uEmerald);
+      vec3 zenith = vec3(1.05, 1.08, 1.12);
+      vec3 horizon = mix(vec3(0.03, 0.22, 0.90), vec3(0.02, 0.58, 0.35), uEmerald);
+      vec3 nadir = mix(vec3(0.005, 0.035, 0.28), vec3(0.005, 0.19, 0.11), uEmerald);
 
       vec3 col = y > 0.0
-        ? mix(horizon, zenith, pow(y, 0.68))
-        : mix(horizon, nadir, pow(-y, 0.52));
+        ? mix(horizon, zenith, pow(y, 0.62))
+        : mix(horizon, nadir, pow(-y, 0.50));
 
-      // High-jewelry studio black-velvet optical flags -> crisp facet-to-facet midnight/diamond contrast
-      float flagR = smoothstep(0.28, 0.04, abs(az - 0.84)) * smoothstep(-0.70, 0.68, y);
-      float flagL = smoothstep(0.30, 0.04, abs(az + 0.88)) * smoothstep(-0.75, 0.68, y);
-      float flagB = smoothstep(0.28, 0.05, abs(abs(az) - 2.32));
-      float flagM = smoothstep(0.20, 0.03, abs(az - 0.08)) * smoothstep(0.18, -0.32, y);
-      col *= (1.0 - clamp(flagR + flagL + flagB + flagM * 0.65, 0.0, 0.96) * 0.96);
+      // Sharp black-velvet optical studio flags -> dramatic dark/bright checkerboard facet scintillation
+      float flagR = smoothstep(0.24, 0.02, abs(az - 0.84)) * smoothstep(-0.75, 0.70, y);
+      float flagL = smoothstep(0.26, 0.02, abs(az + 0.88)) * smoothstep(-0.75, 0.70, y);
+      float flagB = smoothstep(0.24, 0.02, abs(abs(az) - 2.32));
+      float flagC = smoothstep(0.16, 0.015, abs(az - 0.10)) * smoothstep(0.20, -0.35, y);
+      col *= (1.0 - clamp(flagR + flagL + flagB + flagC * 0.72, 0.0, 0.97) * 0.96);
 
-      // Overhead crisp studio softbox strip
-      float topBox = smoothstep(0.66, 0.95, d.y) * smoothstep(0.54, 0.10, abs(d.x));
-      col += vec3(3.1, 3.4, 3.8) * topBox;
+      // Razor-crisp internal softbox & scintillation flashes (sharp-edged jewel fire, not muddy haze!)
+      vec3 kDir = normalize(uKeyDir);
+      vec3 kU = normalize(cross(vec3(0.0, 1.0, 0.0), kDir));
+      vec3 kV = cross(kDir, kU);
+      float inKey = softbox(d, kDir, kU, kV, 0.34, 0.22, 0.025);
+      col += mix(vec3(2.4, 3.2, 4.2), vec3(2.0, 3.8, 2.8), uEmerald) * inKey * (1.2 + uBoost * 0.40);
 
-      // Primary specular key + crisp secondary diamond pin-lights for facet-by-facet scintillation shimmer
-      float keyAlign = max(dot(d, normalize(uKeyDir)), 0.0);
-      vec3 keyTint = mix(vec3(1.7, 2.5, 3.4), vec3(1.5, 3.2, 2.3), uEmerald);
-      col += keyTint * pow(keyAlign, 22.0) * (1.35 + uBoost * 0.50);
-      col += vec3(3.8, 4.3, 4.8) * pow(keyAlign, 110.0) * (1.25 + uBoost * 0.45);
+      vec3 topDir = normalize(vec3(0.0, 0.96, 0.26));
+      vec3 topU = normalize(cross(vec3(0.0, 0.0, 1.0), topDir));
+      vec3 topV = cross(topDir, topU);
+      col += vec3(3.4, 3.7, 4.0) * softbox(d, topDir, topU, topV, 0.45, 0.20, 0.02);
 
-      // Gently drifting jewel-studio pin-lights -> living organic shimmer across the 74 cuts!
-      float sw = uTime * 0.42;
-      vec3 pin1 = normalize(vec3(0.56 + 0.16 * sin(sw), 0.52 + 0.10 * cos(sw * 0.8), 0.62));
-      vec3 pin2 = normalize(vec3(-0.62 + 0.14 * cos(sw * 0.7), 0.36 + 0.12 * sin(sw * 0.9), 0.66));
-      vec3 pin3 = normalize(vec3(0.22 * sin(sw * 0.6), 0.78, -0.58));
-      vec3 pin4 = normalize(vec3(-0.48, -0.34, -0.80));
-      vec3 pinTint = mix(vec3(2.2, 3.6, 4.8), vec3(2.0, 4.4, 3.2), uEmerald);
-      col += vec3(4.2, 4.6, 5.2) * pow(max(dot(d, pin1), 0.0), 85.0);
-      col += pinTint * pow(max(dot(d, pin2), 0.0), 68.0);
-      col += vec3(3.4, 4.0, 4.6) * pow(max(dot(d, pin3), 0.0), 54.0);
-      col += pinTint * pow(max(dot(d, pin4), 0.0), 36.0) * 0.85;
+      // Sharp pinpoint scintillation diamonds inside the studio hemisphere
+      vec3 pin1 = normalize(vec3(0.58 + 0.14 * sin(sw), 0.48 + 0.08 * cos(sw * 0.8), 0.64));
+      vec3 pin2 = normalize(vec3(-0.62 + 0.12 * cos(sw * 0.7), 0.34 + 0.10 * sin(sw * 0.9), 0.66));
+      vec3 pin3 = normalize(vec3(0.24 * sin(sw * 0.6), 0.72, -0.64));
+      vec3 pinTint = mix(vec3(2.4, 3.9, 5.2), vec3(2.2, 4.8, 3.4), uEmerald);
+      col += vec3(5.0, 5.4, 5.8) * pow(max(dot(d, pin1), 0.0), 160.0);
+      col += pinTint * pow(max(dot(d, pin2), 0.0), 120.0);
+      col += vec3(4.2, 4.8, 5.4) * pow(max(dot(d, pin3), 0.0), 100.0);
 
-      // Signature lower-right & lower-left ice-cyan / mint-emerald internal caustic reflectors
+      // Luminous internal ice-cyan / mint-emerald caustic bounce reflectors
       vec3 c1 = normalize(vec3(0.64, -0.42, 0.64));
       vec3 c2 = normalize(vec3(-0.56, -0.46, 0.68));
-      vec3 cTint = mix(vec3(0.42, 2.45, 3.60), vec3(0.42, 3.20, 2.08), uEmerald);
-      col += cTint * pow(max(dot(d, c1), 0.0), 11.0) * 2.15;
-      col += cTint * pow(max(dot(d, c2), 0.0), 13.0) * 1.85;
+      vec3 cTint = mix(vec3(0.36, 2.45, 3.65), vec3(0.36, 3.25, 2.05), uEmerald);
+      col += cTint * pow(max(dot(d, c1), 0.0), 16.0) * 2.1;
+      col += cTint * pow(max(dot(d, c2), 0.0), 18.0) * 1.8;
 
-      // Crisp back rim light strip -> lights up pavilion TIR returns!
-      vec3 strip = normalize(vec3(0.22, 0.18, -0.95));
-      col += mix(vec3(0.65, 1.80, 3.20), vec3(0.55, 2.65, 1.65), uEmerald) * pow(max(dot(d, strip), 0.0), 9.0) * 1.75;
+      // Crisp rear pavilion backlight strip -> makes the flat back facets flash bright blue/emerald!
+      vec3 strip = normalize(vec3(0.18, 0.14, -0.96));
+      col += mix(vec3(0.55, 1.75, 3.30), vec3(0.45, 2.65, 1.60), uEmerald) * pow(max(dot(d, strip), 0.0), 14.0) * 1.85;
 
       return col;
     }
@@ -442,8 +494,8 @@ function createRaytracedSapphireMaterial(planes) {
           p -= hitN * 0.0015;
           throughput *= 0.94;
         } else {
-          float fExit = fresnelSchlick(cosIn, 0.078);
-          vec3 env = sampleStudioEnv(normalize(uWorldFromLocal * exitRay));
+          float fExit = fresnelSchlick(cosIn, 0.077);
+          vec3 env = sampleInternalEnv(normalize(uWorldFromLocal * exitRay));
           float envCh = (ch == 0) ? env.r : ((ch == 1) ? env.g : env.b);
           lightOut += throughput * (1.0 - fExit) * atten * envCh;
 
@@ -484,60 +536,27 @@ function createRaytracedSapphireMaterial(planes) {
       }
 
       float cosTheta = clamp(dot(Nworld, Vworld), 0.0, 1.0);
-      float F = fresnelSchlick(cosTheta, 0.088);
+      // True dielectric corundum Fresnel (IOR 1.77 -> F0 = 0.077): glassy mirror polish, zero metallic haze!
+      float F = fresnelSchlick(cosTheta, 0.077);
 
       vec3 Rworld = reflect(Iworld, Nworld);
-      vec3 extTint = mix(vec3(0.88, 0.97, 1.10), vec3(0.88, 1.10, 0.96), uEmerald);
-      vec3 extRefl = sampleStudioEnv(Rworld) * extTint;
+      vec3 extRefl = sampleExternalMirrorEnv(Rworld);
 
-      // Mirror-polished corundum clearcoat specular highlights (crisp jewel shine!)
-      vec3 keyL = normalize(uKeyDir);
-      float sw = uTime * 0.42;
-      vec3 shimL1 = normalize(vec3(0.52 + 0.18 * sin(sw), 0.56 + 0.10 * cos(sw * 0.8), 0.64));
-      vec3 shimL2 = normalize(vec3(-0.58 + 0.14 * cos(sw * 0.7), 0.42 + 0.12 * sin(sw * 0.9), 0.68));
-      float mirrorKey = pow(max(dot(Rworld, keyL), 0.0), 145.0) * 2.4;
-      float mirrorShim1 = pow(max(dot(Rworld, shimL1), 0.0), 95.0) * 1.65;
-      float mirrorShim2 = pow(max(dot(Rworld, shimL2), 0.0), 110.0) * 1.35;
-      vec3 polishShine = vec3(1.0, 1.02, 1.06) * (mirrorKey + mirrorShim1 * 0.85) +
-                         mix(vec3(0.55, 0.92, 1.15), vec3(0.55, 1.15, 0.82), uEmerald) * mirrorShim2;
-
-      // Razor-sharp facet-edge micro-bevel glint: catches jewel-edge sparkle along all 74 cuts!
-      float edgeGap = 1e5;
-      vec3 adjN = Nlocal;
-      for (int i = 0; i < N_PLANES; i++) {
-        vec4 pl = uPlanes[i];
-        if (dot(pl.xyz, Nlocal) < 0.997) {
-          float gap = max(0.0, pl.w - dot(vLocalPos, pl.xyz));
-          if (gap < edgeGap) {
-            edgeGap = gap;
-            adjN = pl.xyz;
-          }
-        }
-      }
-      float edgeMask = exp(-edgeGap * 135.0);
-      vec3 edgeNWorld = normalize(uWorldFromLocal * normalize(Nlocal + adjN));
-      vec3 edgeR = reflect(Iworld, edgeNWorld);
-      float edgeSpec = pow(max(dot(edgeR, keyL), 0.0), 26.0) * 1.45 +
-                       pow(max(dot(edgeR, shimL1), 0.0), 24.0) * 1.15 +
-                       pow(max(dot(edgeR, shimL2), 0.0), 28.0) * 0.95;
-      vec3 edgeTint = mix(vec3(0.76, 0.95, 1.15), vec3(0.76, 1.12, 0.92), uEmerald);
-      vec3 facetEdgeGlint = edgeTint * edgeMask * (0.14 + edgeSpec * (0.85 + uBoost * 0.35 + uConsolidate * 0.95));
-
-      // Beer-Lambert mineral absorption: rich velvet royal sapphire -> luminous emerald on #how
-      vec3 sapAbsorb = vec3(4.25, 1.82, 0.11);
-      vec3 emAbsorb = vec3(3.95, 0.17, 2.02);
+      // Beer-Lambert mineral absorption: crystal-clear royal sapphire -> pure vivid emerald on #how
+      vec3 sapAbsorb = vec3(4.35, 1.80, 0.10);
+      vec3 emAbsorb = vec3(4.05, 0.16, 2.00);
       vec3 absorb = mix(sapAbsorb, emAbsorb, uEmerald) * (1.0 - uConsolidate * 0.55);
       vec3 startP = vLocalPos - Nlocal * 0.002;
 
-      // Enhanced chromatic dispersion across RGB channels -> authentic prismatic sapphire fire!
-      vec3 rR = refract(Ilocal, Nlocal, 1.0 / 1.744);
+      // Authentic prismatic RGB dispersion through flat crystal planes -> crisp internal fire!
+      vec3 rR = refract(Ilocal, Nlocal, 1.0 / 1.742);
       vec3 rG = refract(Ilocal, Nlocal, 1.0 / 1.770);
-      vec3 rB = refract(Ilocal, Nlocal, 1.0 / 1.800);
+      vec3 rB = refract(Ilocal, Nlocal, 1.0 / 1.804);
 
       vec3 internalFire = vec3(
-        traceChannel(startP, rR, 1.744, absorb.r, 0),
+        traceChannel(startP, rR, 1.742, absorb.r, 0),
         traceChannel(startP, rG, 1.770, absorb.g, 1),
-        traceChannel(startP, rB, 1.800, absorb.b, 2)
+        traceChannel(startP, rB, 1.804, absorb.b, 2)
       );
 
       // Volumetric 3D organic neural circuitry refracted INSIDE the crystal (4 interior parallax depths)
@@ -556,21 +575,22 @@ function createRaytracedSapphireMaterial(planes) {
       float activePulses = neuralAccum.y * (0.68 + uConsolidate * 1.65);
       vec3 neuralLight = traceCol * faintBase + sparkCol * activePulses;
 
-      // Combine crystal optics + internal volumetric neural signals + brief intense click consolidation cyan flare
-      internalFire *= (1.22 + uBoost * 0.24);
+      // Combine razor-flat internal optics + neural signals + click consolidation cyan flare
+      internalFire *= (1.20 + uBoost * 0.22);
       internalFire += neuralLight;
 
-      // Brief, intense electric cyan consolidation glow radiating from the crystal core on click (preserves facet & neural contrast!)
+      // Brief, intense electric cyan consolidation glow radiating from the crystal core on click ONLY
       vec3 intenseCyan = vec3(0.02, 0.92, 1.65) * uConsolidate * (0.95 + 0.95 * pow(1.0 - cosTheta, 1.8));
       internalFire += intenseCyan;
 
-      vec3 deepGlow = mix(vec3(0.0, 0.03, 0.16), vec3(0.0, 0.14, 0.06), uEmerald);
-      internalFire += deepGlow * 0.24;
+      vec3 deepGlow = mix(vec3(0.0, 0.025, 0.14), vec3(0.0, 0.12, 0.05), uEmerald);
+      internalFire += deepGlow * 0.22;
 
-      vec3 hdr = mix(internalFire, extRefl, F * 0.88);
-      hdr += polishShine + facetEdgeGlint;
-      vec3 edgeSheen = mix(vec3(0.18, 0.76, 1.24), vec3(0.18, 1.12, 0.72), uEmerald);
-      hdr += edgeSheen * pow(1.0 - cosTheta, 4.0) * (0.34 + uConsolidate * 1.65);
+      // Physical dielectric energy conservation: crisp flat mirror reflection layered cleanly over clear crystal!
+      // Zero rounded bevel glow, zero resting rim aura!
+      vec3 hdr = internalFire * (1.0 - F * 0.78) + extRefl * F;
+      vec3 clickRim = mix(vec3(0.18, 0.80, 1.35), vec3(0.18, 1.18, 0.76), uEmerald);
+      hdr += clickRim * pow(1.0 - cosTheta, 4.2) * (uConsolidate * 1.45);
 
       vec3 srgb = pow(acesToneMap(hdr * 0.98), vec3(1.0 / 2.2));
       gl_FragColor = vec4(srgb, 1.0);
