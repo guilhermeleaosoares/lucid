@@ -1,9 +1,9 @@
 :root {
   --canvas: #F3F6FA;
-  --surface: rgba(235, 242, 250, 0.26);
-  --foggy-bg: rgba(255, 255, 255, 0.18);
-  --foggy-bg-hover: rgba(255, 255, 255, 0.28);
-  --rule: rgba(185, 206, 228, 0.42);
+  --surface: rgba(235, 242, 250, 0.14);
+  --foggy-bg: rgba(255, 255, 255, 0.10);
+  --foggy-bg-hover: rgba(255, 255, 255, 0.18);
+  --rule: rgba(185, 206, 228, 0.36);
   --ink: #111824;
   --muted: #4C5B6E;
   --cobalt: #1652F0;
@@ -392,36 +392,36 @@ code {
 }
 
 .btn-quiet {
-  background: rgba(248, 251, 255, 0.56);
-  backdrop-filter: blur(18px) saturate(135%);
-  -webkit-backdrop-filter: blur(18px) saturate(135%);
+  background: rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(24px) saturate(155%);
+  -webkit-backdrop-filter: blur(24px) saturate(155%);
   color: var(--ink);
-  border: 1px solid rgba(255, 255, 255, 0.78);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 4px 16px rgba(22, 82, 240, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.62);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.78), 0 4px 16px rgba(22, 82, 240, 0.05);
 }
 
 .btn-quiet:hover,
 .btn-quiet:focus-visible {
   border-color: rgba(22, 102, 248, 0.42);
-  background: rgba(252, 254, 255, 0.76);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 8px 22px rgba(22, 92, 240, 0.14);
+  background: rgba(255, 255, 255, 0.30);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.88), 0 8px 22px rgba(22, 92, 240, 0.14);
 }
 
 /* =========================================================================
-   AIRY MATTE SEMITRANSPARENT DIFFUSED GLASS CARDS WITH BLUE HOVER GLOW
+   UNIFIED SHEER MATTE DIFFUSED FOGGY GLASS CARDS WITH BLUE HOVER GLOW
    ========================================================================= */
 .foggy-card {
   position: relative;
   background: var(--foggy-bg);
-  backdrop-filter: blur(18px) brightness(1.04) saturate(145%);
-  -webkit-backdrop-filter: blur(18px) brightness(1.04) saturate(145%);
-  border: 1px solid rgba(255, 255, 255, 0.60);
+  backdrop-filter: blur(28px) saturate(165%) brightness(1.03);
+  -webkit-backdrop-filter: blur(28px) saturate(165%) brightness(1.03);
+  border: 1px solid rgba(255, 255, 255, 0.56);
   border-radius: 12px;
   box-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, 0.78),
-    inset 0 0 32px rgba(210, 236, 255, 0.16),
-    0 6px 26px rgba(18, 66, 152, 0.055),
-    0 0 20px rgba(0, 182, 242, 0.07);
+    inset 0 1px 1px rgba(255, 255, 255, 0.72),
+    inset 0 0 36px rgba(196, 232, 255, 0.10),
+    0 6px 26px rgba(18, 66, 152, 0.045),
+    0 0 22px rgba(0, 184, 244, 0.075);
   transition:
     transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
     background-color 220ms ease,
@@ -434,11 +434,11 @@ code {
   background: var(--foggy-bg-hover);
   border-color: rgba(24, 114, 252, 0.46);
   box-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, 0.88),
-    inset 0 0 36px rgba(190, 232, 255, 0.24),
+    inset 0 1px 1px rgba(255, 255, 255, 0.84),
+    inset 0 0 40px rgba(180, 228, 255, 0.20),
     0 0 0 1px rgba(22, 106, 248, 0.18),
     0 12px 36px rgba(22, 88, 240, 0.17),
-    0 0 30px rgba(0, 196, 248, 0.22);
+    0 0 32px rgba(0, 196, 248, 0.24);
 }
 
 /* Tactile 3D perspective tilt + cursor-tracking blue frosted sheen */
@@ -583,8 +583,8 @@ code {
   align-items: center;
   justify-content: space-between;
   padding: 9px 14px;
-  background: rgba(224, 238, 252, 0.24);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.48);
+  background: rgba(220, 238, 255, 0.12);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.42);
   font-family: var(--font-mono);
   font-size: 0.77rem;
 }
@@ -661,8 +661,8 @@ code {
   align-items: center;
   justify-content: space-between;
   padding: 9px 14px;
-  background: rgba(224, 238, 252, 0.24);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.48);
+  background: rgba(220, 238, 255, 0.12);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.42);
   font-family: var(--font-mono);
   font-size: 0.77rem;
 }
@@ -694,8 +694,8 @@ code {
   font-size: 0.75rem;
   font-weight: 500;
   color: var(--muted);
-  background: rgba(255, 255, 255, 0.22);
-  border: 1px solid rgba(255, 255, 255, 0.54);
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.46);
   border-radius: 5px;
   cursor: pointer;
   transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease;
