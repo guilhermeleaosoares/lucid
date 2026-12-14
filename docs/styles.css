@@ -1,9 +1,9 @@
 :root {
   --canvas: #F3F6FA;
   --surface: rgba(235, 242, 250, 0.14);
-  --foggy-bg: rgba(255, 255, 255, 0.10);
-  --foggy-bg-hover: rgba(255, 255, 255, 0.18);
-  --rule: rgba(185, 206, 228, 0.36);
+  --foggy-bg: rgba(255, 255, 255, 0.12);
+  --foggy-bg-hover: rgba(255, 255, 255, 0.20);
+  --rule: rgba(185, 206, 228, 0.38);
   --ink: #111824;
   --muted: #4C5B6E;
   --cobalt: #1652F0;
@@ -233,14 +233,13 @@ main {
   margin-left: auto;
 }
 
-/* Slide-up entrance choreography so page elements rise cleanly over the living floor */
+/* Slide-up entrance choreography (clears transform/will-change once settled so backdrop-filter never breaks) */
 .slide-up {
   opacity: 0;
   transform: translateY(34px);
   transition:
     opacity 640ms cubic-bezier(0.16, 1, 0.3, 1),
     transform 720ms cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: opacity, transform;
 }
 
 .slide-up[data-delay="1"] { transition-delay: 70ms; }
@@ -249,7 +248,7 @@ main {
 
 .slide-up.is-visible {
   opacity: 1;
-  transform: translateY(0);
+  transform: none;
 }
 
 /* Chapter 1: Centered Wordmark + Open Optical Crystal Stage */
@@ -392,36 +391,36 @@ code {
 }
 
 .btn-quiet {
-  background: rgba(255, 255, 255, 0.16);
-  backdrop-filter: blur(24px) saturate(155%);
-  -webkit-backdrop-filter: blur(24px) saturate(155%);
+  background: rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(11px) saturate(145%) brightness(1.02);
+  -webkit-backdrop-filter: blur(11px) saturate(145%) brightness(1.02);
   color: var(--ink);
-  border: 1px solid rgba(255, 255, 255, 0.62);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.78), 0 4px 16px rgba(22, 82, 240, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.60);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72), 0 4px 16px rgba(22, 82, 240, 0.05);
 }
 
 .btn-quiet:hover,
 .btn-quiet:focus-visible {
   border-color: rgba(22, 102, 248, 0.42);
-  background: rgba(255, 255, 255, 0.30);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.88), 0 8px 22px rgba(22, 92, 240, 0.14);
+  background: rgba(255, 255, 255, 0.28);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 8px 22px rgba(22, 92, 240, 0.14);
 }
 
 /* =========================================================================
-   UNIFIED SHEER MATTE DIFFUSED FOGGY GLASS CARDS WITH BLUE HOVER GLOW
+   UNIFIED BALANCED MATTE DIFFUSED GLASS CARDS (IDENTICAL ACROSS ALL CARDS)
    ========================================================================= */
 .foggy-card {
   position: relative;
   background: var(--foggy-bg);
-  backdrop-filter: blur(28px) saturate(165%) brightness(1.03);
-  -webkit-backdrop-filter: blur(28px) saturate(165%) brightness(1.03);
+  backdrop-filter: blur(11px) saturate(145%) brightness(1.02);
+  -webkit-backdrop-filter: blur(11px) saturate(145%) brightness(1.02);
   border: 1px solid rgba(255, 255, 255, 0.56);
   border-radius: 12px;
   box-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, 0.72),
-    inset 0 0 36px rgba(196, 232, 255, 0.10),
-    0 6px 26px rgba(18, 66, 152, 0.045),
-    0 0 22px rgba(0, 184, 244, 0.075);
+    inset 0 1px 1px rgba(255, 255, 255, 0.66),
+    inset 0 0 22px rgba(206, 234, 255, 0.08),
+    0 6px 24px rgba(18, 66, 152, 0.045),
+    0 0 20px rgba(0, 184, 244, 0.07);
   transition:
     transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
     background-color 220ms ease,
@@ -434,11 +433,11 @@ code {
   background: var(--foggy-bg-hover);
   border-color: rgba(24, 114, 252, 0.46);
   box-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, 0.84),
-    inset 0 0 40px rgba(180, 228, 255, 0.20),
+    inset 0 1px 1px rgba(255, 255, 255, 0.80),
+    inset 0 0 28px rgba(180, 228, 255, 0.18),
     0 0 0 1px rgba(22, 106, 248, 0.18),
-    0 12px 36px rgba(22, 88, 240, 0.17),
-    0 0 32px rgba(0, 196, 248, 0.24);
+    0 12px 34px rgba(22, 88, 240, 0.17),
+    0 0 30px rgba(0, 196, 248, 0.22);
 }
 
 /* Tactile 3D perspective tilt + cursor-tracking blue frosted sheen */
