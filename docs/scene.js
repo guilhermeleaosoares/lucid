@@ -1,9 +1,10 @@
 /**
  * Lucid optical studio 3D WebGL scene (Three.js r170).
- * - Monumental standalone 30-plane analytic GLSL multi-bounce raytraced cushion sapphire
- *   with ultra-fine 3D volumetric organic neural circuitry pulsing faintly inside the crystal volume
- * - Click directly on the gem to consolidate an episode: brief intense electric-cyan flare + smooth 360° spin
- * - Temporary luminous emerald-crystal morph during Recall Gate verification before returning to royal sapphire
+ * - Monumental standalone 74-facet exact 3-axis symmetrical Tolkowsky double-brilliant royal sapphire
+ *   with razor facet-edge glints, pinpoint studio scintillation shimmer, prismatic dispersion, and
+ *   ultra-fine 3D volumetric organic neural circuitry pulsing faintly inside the crystal volume
+ * - Click directly on the gem to consolidate an episode: brief intense electric-cyan flare + weighted 360° recoil spin
+ * - Full-section luminous emerald-crystal morph across #how before fading smoothly back to royal sapphire
  * - Infinite, stationary 45° orthogonal matte-alabaster block-pillar floor (near-orthographic 16° lens,
  *   razor-slim hairline cracks, subtle cyan seam glow, quicker hover lift, gentle slow circular click wave)
  */
@@ -36,69 +37,115 @@ function buildStudioBackdropTexture() {
 }
 
 // ===========================================================================
-// 1. MONUMENTAL 30-PLANE CUSHION SAPPHIRE + VOLUMETRIC ORGANIC NEURAL CIRCUITRY
+// 1. 74-FACET SYMMETRICAL MASTER-CUT BRILLIANT SAPPHIRE + NEURAL CIRCUITRY
 // ===========================================================================
 
-const NUM_SAPPHIRE_PLANES = 30;
+const NUM_SAPPHIRE_PLANES = 74;
 
 /**
- * Balanced 360°-symmetric 30-plane rectangular-cushion step-cut royal sapphire
- * (looks jewel-perfect from every angle during 360° click consolidation spins & drag).
+ * Exact 3-axis mirror-symmetric (±x, ±y, ±z) 74-facet Tolkowsky Double-Brilliant Sapphire:
+ * - 2 octagonal front/back tables
+ * - 16 razor-sharp triangular star facets (8 front, 8 back)
+ * - 16 symmetrical diamond kite main bezel facets (8 front, 8 back)
+ * - 32 crisp triangular upper/lower half-girdle brilliance facets (16 front, 16 back)
+ * - 8 razor-slim octagonal perimeter girdle facets
+ * Derived analytically from exact 4-way star-kite vertex intersections and gracefully stretched
+ * (1 : 1.16 noble sapphire proportion) via inverse-transpose plane mapping so every single edge
+ * meets with lapidary precision and zero asymmetry from any angle.
  */
-function createCushionSapphirePlanes() {
+function createMasterBrilliantSapphirePlanes() {
+  const Z_TAB = 0.390;
+  const R_TAB_V = 0.235;
+  const R_STAR_MID = 0.392;
+  const R_GIRDLE = 0.535;
+  const Z_GIRDLE_HALF = 0.026;
+  const SX = 1.0;
+  const SY = 1.16;
+  const SZ = 1.0;
+
+  const th22 = Math.PI / 8;
+  const cos22 = Math.cos(th22);
+  const sin22 = Math.sin(th22);
+  const rTabEdge = R_TAB_V * cos22;
+
+  // Main kite plane passing cleanly through table vertex (R_TAB_V, Z_TAB) and girdle vertex (R_GIRDLE, Z_GIRDLE_HALF)
+  const dr2 = R_GIRDLE - R_TAB_V;
+  const dz2 = Z_TAB - Z_GIRDLE_HALF;
+  const l2 = Math.hypot(dz2, dr2);
+  const nr2 = dz2 / l2;
+  const nz2 = dr2 / l2;
+  const d2 = nr2 * R_TAB_V + nz2 * Z_TAB;
+
+  // Exact z where star outer tip meets both flanking kite facets (pinpoint 4-way lapidary vertex)
+  const zStarExact = (d2 - nr2 * (R_STAR_MID * cos22)) / nz2;
+  const dr1 = R_STAR_MID - rTabEdge;
+  const dz1 = Z_TAB - zStarExact;
+  const l1 = Math.hypot(dz1, dr1);
+  const nr1 = dz1 / l1;
+  const nz1 = dr1 / l1;
+  const d1 = nr1 * rTabEdge + nz1 * Z_TAB;
+
+  // Half-girdle plane spanning (P_star, P_kiteGirdle, P_midGirdleOct)
+  const rMgOct = R_GIRDLE * cos22;
+  const pStar = new THREE.Vector3(R_STAR_MID * cos22, R_STAR_MID * sin22, zStarExact);
+  const pKg = new THREE.Vector3(R_GIRDLE, 0, Z_GIRDLE_HALF);
+  const pMg = new THREE.Vector3(rMgOct * cos22, rMgOct * sin22, Z_GIRDLE_HALF);
+  const hgN = new THREE.Vector3()
+    .crossVectors(pMg.clone().sub(pKg), pStar.clone().sub(pKg))
+    .normalize();
+  if (hgN.z < 0) hgN.negate();
+  const d3 = hgN.dot(pKg);
+
   const raw = [];
-  const add = (nx, ny, nz, d) => {
-    const v = new THREE.Vector3(nx, ny, nz).normalize();
-    raw.push(new THREE.Vector4(v.x, v.y, v.z, d));
+  const addStretched = (nx, ny, nz, d) => {
+    const vx = nx / SX;
+    const vy = ny / SY;
+    const vz = nz / SZ;
+    const invLen = 1.0 / Math.hypot(vx, vy, vz);
+    raw.push(new THREE.Vector4(vx * invLen, vy * invLen, vz * invLen, d * invLen));
   };
 
-  // 1. Broad flat front table + crisp faceted back table (2 planes)
-  add(0, 0, 1, 0.44);
-  add(0, 0, -1, 0.50);
+  // 1. Front & back octagonal tables (2 planes)
+  addStretched(0, 0, 1, Z_TAB);
+  addStretched(0, 0, -1, Z_TAB);
 
-  // 2. Four cardinal rectangular cushion girdle walls (width 0.96, height 1.18) (4 planes)
-  add(1, 0, 0, 0.48);
-  add(-1, 0, 0, 0.48);
-  add(0, 1, 0, 0.59);
-  add(0, -1, 0, 0.59);
+  // 2. Inner triangular star facets (16 planes)
+  for (let k = 0; k < 8; k++) {
+    const th = (k + 0.5) * (Math.PI / 4);
+    const c = Math.cos(th);
+    const s = Math.sin(th);
+    addStretched(nr1 * c, nr1 * s, nz1, d1);
+    addStretched(nr1 * c, nr1 * s, -nz1, d1);
+  }
 
-  // 3. Four clipped cushion corner girdle chamfers (4 planes)
-  for (const sx of [-1, 1]) {
-    for (const sy of [-1, 1]) {
-      add(sx * 0.76, sy * 0.65, 0, 0.59);
+  // 3. Mid diamond kite bezel facets (16 planes)
+  for (let k = 0; k < 8; k++) {
+    const th = k * (Math.PI / 4);
+    const c = Math.cos(th);
+    const s = Math.sin(th);
+    addStretched(nr2 * c, nr2 * s, nz2, d2);
+    addStretched(nr2 * c, nr2 * s, -nz2, d2);
+  }
+
+  // 4. Outer upper & lower half-girdle split facets (32 planes)
+  for (let k = 0; k < 8; k++) {
+    const a = k * (Math.PI / 4);
+    const ca = Math.cos(a);
+    const sa = Math.sin(a);
+    for (const flip of [1, -1]) {
+      const hx = hgN.x;
+      const hy = flip * hgN.y;
+      const rx = hx * ca - hy * sa;
+      const ry = hx * sa + hy * ca;
+      addStretched(rx, ry, hgN.z, d3);
+      addStretched(rx, ry, -hgN.z, d3);
     }
   }
 
-  // 4. Four cardinal crown bezel steps (4 planes)
-  add(0.64, 0, 0.77, 0.51);
-  add(-0.64, 0, 0.77, 0.51);
-  add(0, 0.58, 0.81, 0.585);
-  add(0, -0.58, 0.81, 0.585);
-
-  // 5. Four corner crown chamfer facets (4 planes)
-  for (const sx of [-1, 1]) {
-    for (const sy of [-1, 1]) {
-      add(sx * 0.52, sy * 0.44, 0.73, 0.55);
-    }
-  }
-
-  // 6. Four upper crown step facets framing the broad central table (4 planes)
-  add(0.32, 0, 0.95, 0.475);
-  add(-0.32, 0, 0.95, 0.475);
-  add(0, 0.28, 0.96, 0.505);
-  add(0, -0.28, 0.96, 0.505);
-
-  // 7. Four deep cardinal pavilion main facets (4 planes)
-  add(0.66, 0, -0.75, 0.53);
-  add(-0.66, 0, -0.75, 0.53);
-  add(0, 0.60, -0.80, 0.605);
-  add(0, -0.60, -0.80, 0.605);
-
-  // 8. Four deep diagonal pavilion corner facets (4 planes)
-  for (const sx of [-1, 1]) {
-    for (const sy of [-1, 1]) {
-      add(sx * 0.54, sy * 0.46, -0.70, 0.57);
-    }
+  // 5. Razor-slim 8-sided octagonal girdle perimeter (8 planes)
+  for (let k = 0; k < 8; k++) {
+    const th = (k + 0.5) * (Math.PI / 4);
+    addStretched(Math.cos(th), Math.sin(th), 0, rMgOct);
   }
 
   return raw;
@@ -221,8 +268,8 @@ function createRaytracedSapphireMaterial(planes) {
     // Evaluates razor-thin, finely detailed organic dendritic circuitry & many simultaneous
     // traveling synaptic light pulses suspended inside the crystal interior volume.
     vec2 evalOrganicNeuralWeb(vec3 localP, float t) {
-      float rNorm = length(localP * vec3(1.92, 1.58, 2.00));
-      float interiorMask = smoothstep(0.98, 0.38, rNorm);
+      float rNorm = length(localP * vec3(1.88, 1.62, 2.45));
+      float interiorMask = smoothstep(0.98, 0.34, rNorm);
       if (interiorMask < 0.01) return vec2(0.0);
 
       // High-density fine spatial scale + organic curved warp -> intricate microscopic neural web
@@ -290,36 +337,53 @@ function createRaytracedSapphireMaterial(planes) {
       float y = d.y;
       float az = atan(d.x, d.z);
 
-      vec3 zenith = vec3(0.95, 0.98, 1.00);
-      vec3 horizon = mix(vec3(0.05, 0.24, 0.85), vec3(0.03, 0.58, 0.36), uEmerald);
-      vec3 nadir = mix(vec3(0.01, 0.06, 0.36), vec3(0.01, 0.24, 0.14), uEmerald);
+      vec3 zenith = vec3(1.02, 1.05, 1.10);
+      vec3 horizon = mix(vec3(0.04, 0.23, 0.88), vec3(0.02, 0.58, 0.36), uEmerald);
+      vec3 nadir = mix(vec3(0.008, 0.045, 0.32), vec3(0.008, 0.22, 0.13), uEmerald);
 
       vec3 col = y > 0.0
-        ? mix(horizon, zenith, pow(y, 0.72))
-        : mix(horizon, nadir, pow(-y, 0.54));
+        ? mix(horizon, zenith, pow(y, 0.68))
+        : mix(horizon, nadir, pow(-y, 0.52));
 
-      // Deep dark optical studio flags -> dramatic jewel-cut facet contrast
-      float flagR = smoothstep(0.32, 0.05, abs(az - 0.88)) * smoothstep(-0.65, 0.65, y);
-      float flagL = smoothstep(0.34, 0.05, abs(az + 0.92)) * smoothstep(-0.75, 0.65, y);
-      float flagB = smoothstep(0.30, 0.06, abs(abs(az) - 2.35));
-      col *= (1.0 - clamp(flagR + flagL + flagB, 0.0, 0.96) * 0.95);
+      // High-jewelry studio black-velvet optical flags -> crisp facet-to-facet midnight/diamond contrast
+      float flagR = smoothstep(0.28, 0.04, abs(az - 0.84)) * smoothstep(-0.70, 0.68, y);
+      float flagL = smoothstep(0.30, 0.04, abs(az + 0.88)) * smoothstep(-0.75, 0.68, y);
+      float flagB = smoothstep(0.28, 0.05, abs(abs(az) - 2.32));
+      float flagM = smoothstep(0.20, 0.03, abs(az - 0.08)) * smoothstep(0.18, -0.32, y);
+      col *= (1.0 - clamp(flagR + flagL + flagB + flagM * 0.65, 0.0, 0.96) * 0.96);
 
-      float topBox = smoothstep(0.62, 0.94, d.y) * smoothstep(0.60, 0.14, abs(d.x));
-      col += vec3(2.4, 2.7, 3.0) * topBox;
+      // Overhead crisp studio softbox strip
+      float topBox = smoothstep(0.66, 0.95, d.y) * smoothstep(0.54, 0.10, abs(d.x));
+      col += vec3(3.1, 3.4, 3.8) * topBox;
 
+      // Primary specular key + crisp secondary diamond pin-lights for facet-by-facet scintillation shimmer
       float keyAlign = max(dot(d, normalize(uKeyDir)), 0.0);
-      vec3 keyTint = mix(vec3(1.5, 2.3, 3.1), vec3(1.3, 2.9, 2.1), uEmerald);
-      col += keyTint * pow(keyAlign, 24.0) * (1.2 + uBoost * 0.45);
+      vec3 keyTint = mix(vec3(1.7, 2.5, 3.4), vec3(1.5, 3.2, 2.3), uEmerald);
+      col += keyTint * pow(keyAlign, 22.0) * (1.35 + uBoost * 0.50);
+      col += vec3(3.8, 4.3, 4.8) * pow(keyAlign, 110.0) * (1.25 + uBoost * 0.45);
 
-      // Signature lower-right & lower-left ice-cyan caustic reflectors
-      vec3 c1 = normalize(vec3(0.62, -0.44, 0.65));
-      vec3 c2 = normalize(vec3(-0.52, -0.48, 0.70));
-      vec3 cTint = mix(vec3(0.42, 2.22, 3.20), vec3(0.40, 2.90, 1.92), uEmerald);
-      col += cTint * pow(max(dot(d, c1), 0.0), 10.0) * 1.9;
-      col += cTint * pow(max(dot(d, c2), 0.0), 14.0) * 1.55;
+      // Gently drifting jewel-studio pin-lights -> living organic shimmer across the 74 cuts!
+      float sw = uTime * 0.42;
+      vec3 pin1 = normalize(vec3(0.56 + 0.16 * sin(sw), 0.52 + 0.10 * cos(sw * 0.8), 0.62));
+      vec3 pin2 = normalize(vec3(-0.62 + 0.14 * cos(sw * 0.7), 0.36 + 0.12 * sin(sw * 0.9), 0.66));
+      vec3 pin3 = normalize(vec3(0.22 * sin(sw * 0.6), 0.78, -0.58));
+      vec3 pin4 = normalize(vec3(-0.48, -0.34, -0.80));
+      vec3 pinTint = mix(vec3(2.2, 3.6, 4.8), vec3(2.0, 4.4, 3.2), uEmerald);
+      col += vec3(4.2, 4.6, 5.2) * pow(max(dot(d, pin1), 0.0), 85.0);
+      col += pinTint * pow(max(dot(d, pin2), 0.0), 68.0);
+      col += vec3(3.4, 4.0, 4.6) * pow(max(dot(d, pin3), 0.0), 54.0);
+      col += pinTint * pow(max(dot(d, pin4), 0.0), 36.0) * 0.85;
 
-      vec3 strip = normalize(vec3(0.28, 0.16, -0.94));
-      col += mix(vec3(0.52, 1.50, 2.75), vec3(0.45, 2.30, 1.42), uEmerald) * pow(max(dot(d, strip), 0.0), 8.0) * 1.45;
+      // Signature lower-right & lower-left ice-cyan / mint-emerald internal caustic reflectors
+      vec3 c1 = normalize(vec3(0.64, -0.42, 0.64));
+      vec3 c2 = normalize(vec3(-0.56, -0.46, 0.68));
+      vec3 cTint = mix(vec3(0.42, 2.45, 3.60), vec3(0.42, 3.20, 2.08), uEmerald);
+      col += cTint * pow(max(dot(d, c1), 0.0), 11.0) * 2.15;
+      col += cTint * pow(max(dot(d, c2), 0.0), 13.0) * 1.85;
+
+      // Crisp back rim light strip -> lights up pavilion TIR returns!
+      vec3 strip = normalize(vec3(0.22, 0.18, -0.95));
+      col += mix(vec3(0.65, 1.80, 3.20), vec3(0.55, 2.65, 1.65), uEmerald) * pow(max(dot(d, strip), 0.0), 9.0) * 1.75;
 
       return col;
     }
@@ -420,26 +484,60 @@ function createRaytracedSapphireMaterial(planes) {
       }
 
       float cosTheta = clamp(dot(Nworld, Vworld), 0.0, 1.0);
-      float F = fresnelSchlick(cosTheta, 0.078);
+      float F = fresnelSchlick(cosTheta, 0.088);
 
       vec3 Rworld = reflect(Iworld, Nworld);
-      vec3 extTint = mix(vec3(0.84, 0.96, 1.08), vec3(0.84, 1.08, 0.94), uEmerald);
+      vec3 extTint = mix(vec3(0.88, 0.97, 1.10), vec3(0.88, 1.10, 0.96), uEmerald);
       vec3 extRefl = sampleStudioEnv(Rworld) * extTint;
 
-      // Beer-Lambert mineral absorption: velvet royal sapphire -> luminous emerald on Recall Gate
-      vec3 sapAbsorb = vec3(4.15, 1.85, 0.12);
-      vec3 emAbsorb = vec3(3.85, 0.18, 2.05);
+      // Mirror-polished corundum clearcoat specular highlights (crisp jewel shine!)
+      vec3 keyL = normalize(uKeyDir);
+      float sw = uTime * 0.42;
+      vec3 shimL1 = normalize(vec3(0.52 + 0.18 * sin(sw), 0.56 + 0.10 * cos(sw * 0.8), 0.64));
+      vec3 shimL2 = normalize(vec3(-0.58 + 0.14 * cos(sw * 0.7), 0.42 + 0.12 * sin(sw * 0.9), 0.68));
+      float mirrorKey = pow(max(dot(Rworld, keyL), 0.0), 145.0) * 2.4;
+      float mirrorShim1 = pow(max(dot(Rworld, shimL1), 0.0), 95.0) * 1.65;
+      float mirrorShim2 = pow(max(dot(Rworld, shimL2), 0.0), 110.0) * 1.35;
+      vec3 polishShine = vec3(1.0, 1.02, 1.06) * (mirrorKey + mirrorShim1 * 0.85) +
+                         mix(vec3(0.55, 0.92, 1.15), vec3(0.55, 1.15, 0.82), uEmerald) * mirrorShim2;
+
+      // Razor-sharp facet-edge micro-bevel glint: catches jewel-edge sparkle along all 74 cuts!
+      float edgeGap = 1e5;
+      vec3 adjN = Nlocal;
+      for (int i = 0; i < N_PLANES; i++) {
+        vec4 pl = uPlanes[i];
+        if (dot(pl.xyz, Nlocal) < 0.997) {
+          float gap = max(0.0, pl.w - dot(vLocalPos, pl.xyz));
+          if (gap < edgeGap) {
+            edgeGap = gap;
+            adjN = pl.xyz;
+          }
+        }
+      }
+      float edgeMask = exp(-edgeGap * 135.0);
+      vec3 edgeNWorld = normalize(uWorldFromLocal * normalize(Nlocal + adjN));
+      vec3 edgeR = reflect(Iworld, edgeNWorld);
+      float edgeSpec = pow(max(dot(edgeR, keyL), 0.0), 26.0) * 1.45 +
+                       pow(max(dot(edgeR, shimL1), 0.0), 24.0) * 1.15 +
+                       pow(max(dot(edgeR, shimL2), 0.0), 28.0) * 0.95;
+      vec3 edgeTint = mix(vec3(0.76, 0.95, 1.15), vec3(0.76, 1.12, 0.92), uEmerald);
+      vec3 facetEdgeGlint = edgeTint * edgeMask * (0.14 + edgeSpec * (0.85 + uBoost * 0.35 + uConsolidate * 0.95));
+
+      // Beer-Lambert mineral absorption: rich velvet royal sapphire -> luminous emerald on #how
+      vec3 sapAbsorb = vec3(4.25, 1.82, 0.11);
+      vec3 emAbsorb = vec3(3.95, 0.17, 2.02);
       vec3 absorb = mix(sapAbsorb, emAbsorb, uEmerald) * (1.0 - uConsolidate * 0.55);
       vec3 startP = vLocalPos - Nlocal * 0.002;
 
-      vec3 rR = refract(Ilocal, Nlocal, 1.0 / 1.756);
+      // Enhanced chromatic dispersion across RGB channels -> authentic prismatic sapphire fire!
+      vec3 rR = refract(Ilocal, Nlocal, 1.0 / 1.744);
       vec3 rG = refract(Ilocal, Nlocal, 1.0 / 1.770);
-      vec3 rB = refract(Ilocal, Nlocal, 1.0 / 1.788);
+      vec3 rB = refract(Ilocal, Nlocal, 1.0 / 1.800);
 
       vec3 internalFire = vec3(
-        traceChannel(startP, rR, 1.756, absorb.r, 0),
+        traceChannel(startP, rR, 1.744, absorb.r, 0),
         traceChannel(startP, rG, 1.770, absorb.g, 1),
-        traceChannel(startP, rB, 1.788, absorb.b, 2)
+        traceChannel(startP, rB, 1.800, absorb.b, 2)
       );
 
       // Volumetric 3D organic neural circuitry refracted INSIDE the crystal (4 interior parallax depths)
@@ -459,21 +557,22 @@ function createRaytracedSapphireMaterial(planes) {
       vec3 neuralLight = traceCol * faintBase + sparkCol * activePulses;
 
       // Combine crystal optics + internal volumetric neural signals + brief intense click consolidation cyan flare
-      internalFire *= (1.18 + uBoost * 0.22);
+      internalFire *= (1.22 + uBoost * 0.24);
       internalFire += neuralLight;
 
       // Brief, intense electric cyan consolidation glow radiating from the crystal core on click (preserves facet & neural contrast!)
       vec3 intenseCyan = vec3(0.02, 0.92, 1.65) * uConsolidate * (0.95 + 0.95 * pow(1.0 - cosTheta, 1.8));
       internalFire += intenseCyan;
 
-      vec3 deepGlow = mix(vec3(0.0, 0.03, 0.15), vec3(0.0, 0.13, 0.06), uEmerald);
-      internalFire += deepGlow * 0.26;
+      vec3 deepGlow = mix(vec3(0.0, 0.03, 0.16), vec3(0.0, 0.14, 0.06), uEmerald);
+      internalFire += deepGlow * 0.24;
 
-      vec3 hdr = mix(internalFire, extRefl, F * 0.84);
-      vec3 edgeSheen = mix(vec3(0.14, 0.68, 1.12), vec3(0.14, 1.02, 0.64), uEmerald);
-      hdr += edgeSheen * pow(1.0 - cosTheta, 4.4) * (0.28 + uConsolidate * 1.65);
+      vec3 hdr = mix(internalFire, extRefl, F * 0.88);
+      hdr += polishShine + facetEdgeGlint;
+      vec3 edgeSheen = mix(vec3(0.18, 0.76, 1.24), vec3(0.18, 1.12, 0.72), uEmerald);
+      hdr += edgeSheen * pow(1.0 - cosTheta, 4.0) * (0.34 + uConsolidate * 1.65);
 
-      vec3 srgb = pow(acesToneMap(hdr * 0.96), vec3(1.0 / 2.2));
+      vec3 srgb = pow(acesToneMap(hdr * 0.98), vec3(1.0 / 2.2));
       gl_FragColor = vec4(srgb, 1.0);
     }
   `;
@@ -771,13 +870,13 @@ export function initLucidScene(canvas, { onReady, onInteract } = {}) {
   const root = new THREE.Group();
   scene.add(root);
 
-  const planes = createCushionSapphirePlanes();
+  const planes = createMasterBrilliantSapphirePlanes();
   const sapphireGeo = buildConvexGeometryFromPlanes(planes);
   const sapphireMat = createRaytracedSapphireMaterial(planes);
   const sapphireMesh = new THREE.Mesh(sapphireGeo, sapphireMat);
 
   const gemGroup = new THREE.Group();
-  gemGroup.rotation.z = 0.16;
+  gemGroup.rotation.z = 0.0;
   gemGroup.add(sapphireMesh);
   root.add(gemGroup);
 
@@ -1094,7 +1193,7 @@ export function initLucidScene(canvas, { onReady, onInteract } = {}) {
     const idleSpin = reducedMotion ? 0 : t * (state.stageMode === 'sleep' ? 0.28 : 0.10);
     root.rotation.y = cur.rotY + idleSpin + state.pointerX * 0.28 + state.dragRotY + state.consolidateSpin;
     root.rotation.x = cur.rotX + state.pointerY * 0.14 + state.dragRotX + state.recoilTilt * 0.14;
-    gemGroup.rotation.z = 0.16 + state.recoilTilt * 0.09 + (reducedMotion ? 0 : Math.sin(t * 0.5) * 0.025);
+    gemGroup.rotation.z = state.recoilTilt * 0.08 + (reducedMotion ? 0 : Math.sin(t * 0.45) * 0.012);
 
     root.updateMatrixWorld(true);
     worldFromLocalMat3.setFromMatrix4(sapphireMesh.matrixWorld);
