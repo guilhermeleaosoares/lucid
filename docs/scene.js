@@ -13,7 +13,7 @@ const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const lerp = (a, b, t) => a + (b - a) * t;
 const smoothstep = (t) => t * t * (3 - 2 * t);
 
-const FLOOR_Y = -1.68;
+const FLOOR_Y = -2.38;
 const FOG_RGB = [243 / 255, 246 / 255, 250 / 255]; // Exact #F3F6FA sRGB
 
 /** Seamless studio alabaster backdrop matching exact #F3F6FA mist color. */
@@ -218,18 +218,17 @@ function createRaytracedSapphireMaterial(planes) {
       return fract(sin(p) * 43758.5453123);
     }
 
-    // Evaluates ultra-fine organic branching dendritic circuitry & faint random traveling neural pulses
-    // suspended inside the crystal interior volume.
+    // Evaluates razor-thin, finely detailed organic dendritic circuitry & many simultaneous
+    // traveling synaptic light pulses suspended inside the crystal interior volume.
     vec2 evalOrganicNeuralWeb(vec3 localP, float t) {
-      // Keep circuitry gracefully suspended inside the crystal interior (soft fade near outer facets)
-      float rNorm = length(localP * vec3(1.95, 1.62, 2.05));
-      float interiorMask = smoothstep(0.98, 0.42, rNorm);
+      float rNorm = length(localP * vec3(1.92, 1.58, 2.00));
+      float interiorMask = smoothstep(0.98, 0.38, rNorm);
       if (interiorMask < 0.01) return vec2(0.0);
 
-      // High-frequency spatial scale + gentle organic sinusoidal warp -> biological dendritic filaments
-      vec3 q = localP * 8.6;
-      q += 0.34 * sin(q.yzx * 1.38 + vec3(0.7, 2.1, 3.8));
-      q += 0.16 * cos(q.zxy * 2.15 + vec3(1.4, 0.3, 2.6));
+      // High-density fine spatial scale + organic curved warp -> intricate microscopic neural web
+      vec3 q = localP * 13.4;
+      q += 0.38 * sin(q.yzx * 1.25 + vec3(0.7, 2.1, 3.8));
+      q += 0.18 * cos(q.zxy * 2.05 + vec3(1.4, 0.3, 2.6));
 
       vec3 ip = floor(q);
       vec3 fp = fract(q);
@@ -237,7 +236,6 @@ function createRaytracedSapphireMaterial(planes) {
       float f1 = 8.0;
       float f2 = 8.0;
       vec3 bestCell = vec3(0.0);
-      vec3 bestOffset = vec3(0.0);
 
       for (int z = -1; z <= 1; z++) {
         for (int y = -1; y <= 1; y++) {
@@ -245,15 +243,12 @@ function createRaytracedSapphireMaterial(planes) {
             vec3 neighbor = vec3(float(x), float(y), float(z));
             vec3 cell = ip + neighbor;
             vec3 rnd = hash33(cell);
-            // Tiny organic micro-drift so the internal network feels gently alive
-            vec3 pt = neighbor + 0.15 + 0.70 * (0.5 + 0.5 * sin(rnd * 6.2831 + t * 0.18));
-            vec3 diff = pt - fp;
-            float d = length(diff);
+            vec3 pt = neighbor + 0.14 + 0.72 * (0.5 + 0.5 * sin(rnd * 6.2831 + t * 0.22));
+            float d = length(pt - fp);
             if (d < f1) {
               f2 = f1;
               f1 = d;
               bestCell = cell;
-              bestOffset = diff;
             } else if (d < f2) {
               f2 = d;
             }
@@ -261,30 +256,32 @@ function createRaytracedSapphireMaterial(planes) {
         }
       }
 
-      // Razor-thin organic filament web along Voronoi ridge boundaries (f2 - f1 near 0)
+      // Ultra-thin hairline dendritic filaments along Voronoi edges
       float edgeDist = f2 - f1;
-      float filament = smoothstep(0.044, 0.006, edgeDist);
+      float filament = smoothstep(0.025, 0.003, edgeDist);
 
-      // Independent per-cell randomized sparse traveling action-potential signals along filaments
-      vec3 ch = hash33(bestCell + vec3(13.7, 29.3, 5.1));
+      // Dual counter-propagating randomized pulse streams -> many simultaneous light signals travelling through neurons!
+      vec3 ch1 = hash33(bestCell + vec3(13.7, 29.3, 5.1));
       vec3 ch2 = hash33(bestCell + vec3(41.2, 7.9, 63.4));
-      vec3 flowDir = normalize(ch - 0.5 + vec3(0.001));
+      vec3 dir1 = normalize(ch1 - 0.5 + vec3(0.001));
+      vec3 dir2 = normalize(ch2 - 0.5 + vec3(0.001));
 
-      // Traveling directional impulse along the organic strand
-      float speed = 0.65 + ch.x * 1.45;
-      float wavePos = dot(q, flowDir) * 2.4 - t * speed + ch.y * 30.0;
-      float pulseTrain = pow(max(0.0, sin(wavePos)), 16.0);
+      float speed1 = 1.85 + ch1.x * 2.65;
+      float speed2 = 1.45 + ch2.y * 2.95;
 
-      // Slow random on/off stochastic gate so only scattered tiny pathways fire at any given second
-      float gateA = smoothstep(0.52, 0.94, sin(t * (0.35 + ch.z * 0.75) + ch2.x * 31.4) * 0.5 + 0.5);
-      float gateB = smoothstep(0.45, 0.92, cos(t * (0.22 + ch2.y * 0.62) + ch2.z * 27.1) * 0.5 + 0.5);
-      float randomGate = gateA * gateB;
+      // Crisp travelling signal packets gliding continuously along neural branches
+      float p1 = pow(max(0.0, sin(dot(q, dir1) * 1.95 - t * speed1 + ch1.y * 36.0)), 11.0);
+      float p2 = pow(max(0.0, sin(dot(q, dir2) * 2.25 + t * speed2 + ch2.z * 42.0)), 12.0);
 
-      // Tiny bright synaptic spark right at sporadic nodes
-      float nodeSpark = smoothstep(0.095, 0.015, f1) * pow(max(0.0, sin(t * (0.9 + ch2.x * 1.8) + ch.y * 40.0)), 18.0);
+      // Organic asynchronous firing modulation (keeps many pathways alive simultaneously, never static)
+      float mod1 = 0.30 + 0.70 * smoothstep(0.18, 0.85, sin(t * (0.85 + ch1.z * 1.45) + ch2.x * 31.4) * 0.5 + 0.5);
+      float mod2 = 0.25 + 0.75 * smoothstep(0.22, 0.88, cos(t * (0.72 + ch2.x * 1.35) + ch1.y * 27.1) * 0.5 + 0.5);
+
+      // Fine synaptic micro-sparks flashing at active junctions
+      float nodeSpark = smoothstep(0.062, 0.010, f1) * pow(max(0.0, sin(t * (1.8 + ch2.x * 2.8) + ch1.z * 50.0)), 12.0);
 
       float baseTrace = filament * interiorMask;
-      float activeSignal = (filament * pulseTrain * randomGate * 1.45 + nodeSpark * 0.9) * interiorMask;
+      float activeSignal = (filament * (p1 * mod1 * 1.45 + p2 * mod2 * 1.35) + nodeSpark * 1.05) * interiorMask;
       return vec2(baseTrace, activeSignal);
     }
 
@@ -445,21 +442,21 @@ function createRaytracedSapphireMaterial(planes) {
         traceChannel(startP, rB, 1.788, absorb.b, 2)
       );
 
-      // Volumetric 3D organic neural circuitry refracted INSIDE the crystal (3 interior parallax slices)
+      // Volumetric 3D organic neural circuitry refracted INSIDE the crystal (4 interior parallax depths)
       float firstSpan = findExitDistance(startP, rG);
       vec2 neuralAccum = vec2(0.0);
-      neuralAccum += evalOrganicNeuralWeb(startP + rG * (firstSpan * 0.24), uTime) * 0.42;
-      neuralAccum += evalOrganicNeuralWeb(startP + rG * (firstSpan * 0.52), uTime) * 0.36;
-      neuralAccum += evalOrganicNeuralWeb(startP + rG * (firstSpan * 0.78), uTime) * 0.22;
+      neuralAccum += evalOrganicNeuralWeb(startP + rG * (firstSpan * 0.18), uTime) * 0.34;
+      neuralAccum += evalOrganicNeuralWeb(startP + rG * (firstSpan * 0.40), uTime) * 0.30;
+      neuralAccum += evalOrganicNeuralWeb(startP + rG * (firstSpan * 0.62), uTime) * 0.22;
+      neuralAccum += evalOrganicNeuralWeb(startP + rG * (firstSpan * 0.84), uTime) * 0.14;
 
-      // Whisper-faint organic internal circuitry (subtle resting trace + faint random firing pulses)
-      // Surges brightly during brief cyan consolidation glow!
-      vec3 traceCol = mix(vec3(0.28, 0.84, 1.00), vec3(0.45, 1.00, 0.74), uEmerald);
-      vec3 sparkCol = mix(vec3(0.75, 0.96, 1.00), vec3(0.80, 1.00, 0.88), uEmerald);
+      // Whisper-faint resting dendritic mesh + lively simultaneous traveling cyan-white neural pulses
+      vec3 traceCol = mix(vec3(0.24, 0.82, 1.00), vec3(0.42, 1.00, 0.72), uEmerald);
+      vec3 sparkCol = mix(vec3(0.76, 0.97, 1.00), vec3(0.82, 1.00, 0.90), uEmerald);
 
-      float faintBase = neuralAccum.x * (0.075 + uConsolidate * 0.78);
-      float faintPulse = neuralAccum.y * (0.28 + uConsolidate * 1.45);
-      vec3 neuralLight = traceCol * faintBase + sparkCol * faintPulse;
+      float faintBase = neuralAccum.x * (0.048 + uConsolidate * 0.72);
+      float activePulses = neuralAccum.y * (0.68 + uConsolidate * 1.65);
+      vec3 neuralLight = traceCol * faintBase + sparkCol * activePulses;
 
       // Combine crystal optics + internal volumetric neural signals + brief intense click consolidation cyan flare
       internalFire *= (1.18 + uBoost * 0.22);
@@ -714,8 +711,8 @@ export function initLucidScene(canvas, { onReady, onInteract } = {}) {
 
   // Near-orthographic 16° telephoto lens: crisp parallel orthogonal blocks & zero gem distortion
   const camera = new THREE.PerspectiveCamera(16, window.innerWidth / window.innerHeight, 0.5, 160);
-  camera.position.set(0, 4.1, 22.8);
-  camera.lookAt(0, -0.18, 0);
+  camera.position.set(0, 4.35, 23.2);
+  camera.lookAt(0, -0.34, 0);
 
   // =========================================================================
   // A. INFINITE, STATIONARY 45° ORTHOGONAL ARCHITECTURAL BLOCK-PILLAR FLOOR
@@ -815,11 +812,14 @@ export function initLucidScene(canvas, { onReady, onInteract } = {}) {
     lastClientY: 0,
     hoveringGem: false,
     hoverBlend: 0,
-    // Click-to-consolidate episode burst: intense cyan glow + smooth full spin!
+    // Click-to-consolidate episode burst: intense cyan glow + slow underdamped 360° spin with physical recoil!
     consolidateFlashStart: -100,
     consolidateGlow: 0,
     consolidateSpin: 0,
+    consolidateSpinVel: 0,
     consolidateSpinTarget: 0,
+    recoilTilt: 0,
+    recoilTiltVel: 0,
     // Temporary Recall Gate emerald crystal verification flash
     emeraldFlashStart: -100,
     emeraldBlend: 0,
@@ -836,9 +836,9 @@ export function initLucidScene(canvas, { onReady, onInteract } = {}) {
     const w = Math.max(1, rect.width);
     const h = Math.max(1, rect.height);
     camera.aspect = w / h;
-    const dist = isMobile() ? 20.5 : 22.8;
-    camera.position.set(0, isMobile() ? 3.2 : 4.1, dist);
-    camera.lookAt(0, isMobile() ? -0.10 : -0.18, 0);
+    const dist = isMobile() ? 21.0 : 23.2;
+    camera.position.set(0, isMobile() ? 3.5 : 4.35, dist);
+    camera.lookAt(0, isMobile() ? -0.24 : -0.34, 0);
     camera.updateProjectionMatrix();
 
     frustum.halfH = Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5)) * dist;
@@ -875,6 +875,9 @@ export function initLucidScene(canvas, { onReady, onInteract } = {}) {
     state.consolidateFlashStart = nowSec;
     if (!reducedMotion) {
       state.consolidateSpinTarget += Math.PI * 2;
+      // Subtle counter-kick & axial recoil impulse for heavy weighted crystal feel
+      state.consolidateSpinVel -= 0.55;
+      state.recoilTiltVel += 1.15;
     }
     spawnFloorClickWave(null, null);
     if (onInteract) onInteract();
@@ -997,6 +1000,7 @@ export function initLucidScene(canvas, { onReady, onInteract } = {}) {
   };
 
   const startTime = performance.now();
+  let lastFrameMs = startTime;
   let rafId = 0;
   let notifiedReady = false;
   let frameCount = 0;
@@ -1005,6 +1009,8 @@ export function initLucidScene(canvas, { onReady, onInteract } = {}) {
 
   function renderFrame(now) {
     rafId = requestAnimationFrame(renderFrame);
+    const dt = clamp((now - lastFrameMs) * 0.001, 0.001, 0.05);
+    lastFrameMs = now;
     const t = (now - startTime) * 0.001;
     const pose = computePose();
 
@@ -1020,16 +1026,32 @@ export function initLucidScene(canvas, { onReady, onInteract } = {}) {
     state.pointerY = lerp(state.pointerY, state.targetPointerY, 0.09);
 
     if (!state.dragging) {
-      state.velY *= 0.92;
-      state.velX *= 0.92;
+      // Weighted, softly damped rotational coast & gentle magnetic return
+      state.velY *= Math.pow(0.94, dt * 60);
+      state.velX *= Math.pow(0.94, dt * 60);
       state.dragRotY += state.velY;
       state.dragRotX = clamp(state.dragRotX + state.velX, -0.75, 0.75);
-      state.dragRotY = lerp(state.dragRotY, 0, 0.015);
-      state.dragRotX = lerp(state.dragRotX, 0, 0.015);
+      state.dragRotY = lerp(state.dragRotY, 0, 1 - Math.pow(0.988, dt * 60));
+      state.dragRotX = lerp(state.dragRotX, 0, 1 - Math.pow(0.988, dt * 60));
     }
 
-    // Smooth silky 360° consolidation spin easing
-    state.consolidateSpin = lerp(state.consolidateSpin, state.consolidateSpinTarget, 0.095);
+    // Slower, weighted 2nd-order underdamped torsional spring (ζ ≈ 0.54) for graceful spin + mechanical recoil!
+    if (reducedMotion) {
+      state.consolidateSpin = state.consolidateSpinTarget;
+      state.consolidateSpinVel = 0;
+      state.recoilTilt = 0;
+      state.recoilTiltVel = 0;
+    } else {
+      const spinStiff = 10.8;
+      const spinDamp = 3.55;
+      const spinAcc = (state.consolidateSpinTarget - state.consolidateSpin) * spinStiff - state.consolidateSpinVel * spinDamp;
+      state.consolidateSpinVel += spinAcc * dt;
+      state.consolidateSpin += state.consolidateSpinVel * dt;
+
+      const tiltAcc = -state.recoilTilt * 22.0 - state.recoilTiltVel * 4.4;
+      state.recoilTiltVel += tiltAcc * dt;
+      state.recoilTilt += state.recoilTiltVel * dt;
+    }
 
     // Brief, intense electric-cyan consolidation glow envelope (0.09s flash up -> 0.95s smooth decay)
     const cAge = t - state.consolidateFlashStart;
@@ -1072,17 +1094,18 @@ export function initLucidScene(canvas, { onReady, onInteract } = {}) {
     }
     state.hoverBlend = lerp(state.hoverBlend, state.hoveringGem ? 1 : 0, 0.10);
 
-    // Float the monumental sapphire cleanly centered in the open stage below the tagline
+    // Float the monumental sapphire cleanly high above the lowered floor (guaranteed >= 0.45 unit clearance at all rotations!)
     const floatBob = reducedMotion ? 0 : Math.sin(t * 0.85) * 0.065;
-    const centerY = FLOOR_Y + 0.56 * cur.scale + 0.24 + floatBob;
+    const minSafeCenterY = FLOOR_Y + 0.76 * cur.scale + 0.52;
+    const centerY = Math.max(minSafeCenterY, 0.04) + floatBob;
     root.position.set(cur.x, centerY, 0);
     root.scale.setScalar(cur.scale * (1.0 + state.hoverBlend * 0.03 + state.consolidateGlow * 0.045));
 
-    // Gentle living idle rotation + interactive pointer parallax + drag + 360° consolidation spin!
-    const idleSpin = reducedMotion ? 0 : t * (state.stageMode === 'sleep' ? 0.32 : 0.11);
+    // Gentle living idle rotation + interactive pointer parallax + drag + weighted spring-damped recoil spin!
+    const idleSpin = reducedMotion ? 0 : t * (state.stageMode === 'sleep' ? 0.28 : 0.10);
     root.rotation.y = cur.rotY + idleSpin + state.pointerX * 0.28 + state.dragRotY + state.consolidateSpin;
-    root.rotation.x = cur.rotX + state.pointerY * 0.14 + state.dragRotX;
-    gemGroup.rotation.z = 0.16 + (reducedMotion ? 0 : Math.sin(t * 0.5) * 0.025);
+    root.rotation.x = cur.rotX + state.pointerY * 0.14 + state.dragRotX + state.recoilTilt * 0.14;
+    gemGroup.rotation.z = 0.16 + state.recoilTilt * 0.09 + (reducedMotion ? 0 : Math.sin(t * 0.5) * 0.025);
 
     root.updateMatrixWorld(true);
     worldFromLocalMat3.setFromMatrix4(sapphireMesh.matrixWorld);
