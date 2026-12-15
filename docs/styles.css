@@ -135,8 +135,6 @@ body.is-scrolled .brand-link {
   border: 1px solid rgba(22, 82, 240, 0.28);
   border-radius: 7px;
   background: transparent;
-  backdrop-filter: blur(1.8px);
-  -webkit-backdrop-filter: blur(1.8px);
 }
 
 .site-nav .nav-cta:hover,
@@ -441,6 +439,10 @@ code {
 /* Tactile 3D perspective tilt + cursor-tracking blue frosted sheen */
 .glass-tilt {
   transform-style: preserve-3d;
+}
+
+.glass-tilt:hover,
+.glass-tilt.is-tilting {
   will-change: transform;
 }
 
@@ -705,13 +707,11 @@ code {
   background: rgba(236, 246, 255, 0.20);
 }
 
-/* Seamless frosted footer (no abrupt horizontal line) */
+/* Seamless transparent footer (no abrupt horizontal line or extra full-width backdrop blur pass) */
 .site-footer {
   position: relative;
   z-index: 5;
   background: transparent;
-  backdrop-filter: blur(1.8px);
-  -webkit-backdrop-filter: blur(1.8px);
   padding: 26px clamp(20px, 6vw, 88px);
 }
 

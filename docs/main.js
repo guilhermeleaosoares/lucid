@@ -77,55 +77,100 @@ let userPinnedStage = false;
 let currentStage = 'wake';
 let stageActiveInHow = false;
 
-function updateActiveRail() {
-  const probeY = window.scrollY + window.innerHeight * 0.42;
+// Cached layout geometry so scrolling never triggers forced synchronous reflows
+let layoutCache = {
+  vh: Math.max(1, window.innerHeight),
+  desktop: window.innerWidth >= 960,
+  maxScroll: 1,
+  chapters: [],
+  howTop: 0,
+  howHeight: 1,
+};
+
+function measureLayout() {
+  const vh = Math.max(1, window.innerHeight);
+  layoutCache = {
+    vh,
+    desktop: window.innerWidth >= 960,
+    maxScroll: Math.max(1, document.documentElement.scrollHeight - vh),
+    chapters: chapters.map((ch) => ({
+      top: ch.offsetTop,
+      key: ch.dataset.chapter || 'hero',
+    })),
+    howTop: howSection ? howSection.offsetTop : 0,
+    howHeight: howSection ? Math.max(1, howSection.offsetHeight) : 1,
+  };
+}
+
+let lastScrolled = null;
+let lastRailKey = '';
+let lastHeroFade = '';
+let lastHeroPE = '';
+
+function updateActiveRail(scrollY, vh) {
+  const probeY = scrollY + vh * 0.42;
   let activeKey = 'hero';
-  for (const ch of chapters) {
-    if (probeY >= ch.offsetTop) {
-      activeKey = ch.dataset.chapter || activeKey;
-    }
+  const chs = layoutCache.chapters;
+  for (let i = 0; i < chs.length; i++) {
+    if (probeY >= chs[i].top) activeKey = chs[i].key;
   }
-  for (const dot of railDots) {
-    dot.classList.toggle('is-active', dot.dataset.rail === activeKey);
+  if (activeKey === lastRailKey) return;
+  lastRailKey = activeKey;
+  for (let i = 0; i < railDots.length; i++) {
+    railDots[i].classList.toggle('is-active', railDots[i].dataset.rail === activeKey);
   }
 }
 
 function syncScroll() {
   const scrollY = window.scrollY;
-  const vh = Math.max(1, window.innerHeight);
-  const desktop = window.innerWidth >= 960;
-  document.body.classList.toggle('is-scrolled', scrollY > 110);
-  updateActiveRail();
+  const { vh, desktop, maxScroll, howTop, howHeight } = layoutCache;
+
+  const isScrolled = scrollY > 110;
+  if (isScrolled !== lastScrolled) {
+    lastScrolled = isScrolled;
+    document.body.classList.toggle('is-scrolled', isScrolled);
+  }
+  updateActiveRail(scrollY, vh);
 
   // Immediately clear the centered Hero footer & glide the 3D crystal right as soon as user starts scrolling
   const heroExit = Math.max(0, Math.min(1, scrollY / (vh * 0.34)));
   if (heroFoot && desktop) {
     const fade = Math.max(0, 1 - heroExit * 2.1);
-    heroFoot.style.opacity = fade.toFixed(3);
-    heroFoot.style.pointerEvents = fade > 0.25 ? '' : 'none';
-  } else if (heroFoot) {
+    const fadeStr = fade.toFixed(3);
+    const peStr = fade > 0.25 ? '' : 'none';
+    if (fadeStr !== lastHeroFade) {
+      lastHeroFade = fadeStr;
+      heroFoot.style.opacity = fadeStr;
+    }
+    if (peStr !== lastHeroPE) {
+      lastHeroPE = peStr;
+      heroFoot.style.pointerEvents = peStr;
+    }
+  } else if (heroFoot && (lastHeroFade !== '' || lastHeroPE !== '')) {
+    lastHeroFade = '';
+    lastHeroPE = '';
     heroFoot.style.opacity = '';
     heroFoot.style.pointerEvents = '';
   }
 
   if (!sceneCtrl) return;
-  const maxScroll = Math.max(1, document.documentElement.scrollHeight - vh);
 
-  // Smooth emerald envelope: 1.0 across the entire #how page, fading smoothly back to sapphire during transitions
+  // Smooth emerald envelope computed from cached layout offsets (zero DOM layout reads!)
   let howEmerald = 0;
   if (howSection) {
-    const rect = howSection.getBoundingClientRect();
+    const rectTop = howTop - scrollY;
+    const rectBottom = rectTop + howHeight;
     const clamp01 = (v) => Math.max(0, Math.min(1, v));
     const smooth = (t) => t * t * (3 - 2 * t);
-    const enter = smooth(clamp01((vh * 0.85 - rect.top) / Math.max(1, vh * 0.65)));
-    const exit = smooth(clamp01((rect.bottom - vh * 0.12) / Math.max(1, vh * 0.60)));
+    const enter = smooth(clamp01((vh * 0.85 - rectTop) / Math.max(1, vh * 0.65)));
+    const exit = smooth(clamp01((rectBottom - vh * 0.12) / Math.max(1, vh * 0.60)));
     howEmerald = enter * exit;
 
-    const inHow = rect.top < vh * 0.55 && rect.bottom > vh * 0.35;
+    const inHow = rectTop < vh * 0.55 && rectBottom > vh * 0.35;
     if (inHow) {
       stageActiveInHow = true;
       if (!userPinnedStage) {
-        const sub = (vh * 0.45 - rect.top) / Math.max(1, rect.height * 0.65);
+        const sub = (vh * 0.45 - rectTop) / Math.max(1, howHeight * 0.65);
         const nextStage = sub < 0.36 ? 'wake' : sub < 0.72 ? 'sleep' : 'gate';
         if (nextStage !== currentStage) {
           activatePhase(nextStage, { userTriggered: false, sync3D: true });
@@ -145,14 +190,31 @@ function syncScroll() {
   });
 }
 
-window.addEventListener('scroll', syncScroll, { passive: true });
-window.addEventListener('resize', syncScroll, { passive: true });
-syncScroll();
+let scrollRaf = 0;
+function scheduleScrollSync() {
+  if (scrollRaf) return;
+  scrollRaf = requestAnimationFrame(() => {
+    scrollRaf = 0;
+    syncScroll();
+  });
+}
 
 const phaseItems = Array.from(document.querySelectorAll('.phase-item'));
 const titleEl = document.getElementById('specimen-title');
 const metricEl = document.getElementById('specimen-metric');
 const codeEl = document.getElementById('specimen-code');
+
+measureLayout();
+window.addEventListener('scroll', scheduleScrollSync, { passive: true });
+window.addEventListener('resize', () => {
+  measureLayout();
+  syncScroll();
+}, { passive: true });
+window.addEventListener('load', () => {
+  measureLayout();
+  syncScroll();
+});
+syncScroll();
 
 function activatePhase(stage, { userTriggered = false, sync3D = false } = {}) {
   currentStage = stage;
@@ -171,6 +233,8 @@ function activatePhase(stage, { userTriggered = false, sync3D = false } = {}) {
   if (sceneCtrl && (userTriggered || sync3D)) {
     sceneCtrl.setStageMode(stage);
   }
+  // Phase expansion changes #how height slightly; refresh cached offsets cleanly once
+  measureLayout();
 }
 
 for (const item of phaseItems) {
@@ -186,19 +250,39 @@ for (const item of phaseItems) {
 if (!reducedMotion) {
   const tiltEls = Array.from(document.querySelectorAll('.glass-tilt'));
   for (const el of tiltEls) {
+    let cachedRect = null;
+    let tiltRaf = 0;
+    let lastX = 0;
+    let lastY = 0;
+
+    el.addEventListener('pointerenter', () => {
+      cachedRect = el.getBoundingClientRect();
+    });
     el.addEventListener('pointermove', (e) => {
-      const r = el.getBoundingClientRect();
-      const px = (e.clientX - r.left) / Math.max(1, r.width);
-      const py = (e.clientY - r.top) / Math.max(1, r.height);
-      const rx = (0.5 - py) * 6.0;
-      const ry = (px - 0.5) * 7.5;
-      el.classList.add('is-tilting');
-      el.style.setProperty('--rx', `${rx.toFixed(2)}deg`);
-      el.style.setProperty('--ry', `${ry.toFixed(2)}deg`);
-      el.style.setProperty('--mx', `${(px * 100).toFixed(1)}%`);
-      el.style.setProperty('--my', `${(py * 100).toFixed(1)}%`);
+      lastX = e.clientX;
+      lastY = e.clientY;
+      if (tiltRaf) return;
+      tiltRaf = requestAnimationFrame(() => {
+        tiltRaf = 0;
+        const r = cachedRect || el.getBoundingClientRect();
+        cachedRect = r;
+        const px = Math.max(0, Math.min(1, (lastX - r.left) / Math.max(1, r.width)));
+        const py = Math.max(0, Math.min(1, (lastY - r.top) / Math.max(1, r.height)));
+        const rx = (0.5 - py) * 6.0;
+        const ry = (px - 0.5) * 7.5;
+        el.classList.add('is-tilting');
+        el.style.setProperty('--rx', `${rx.toFixed(2)}deg`);
+        el.style.setProperty('--ry', `${ry.toFixed(2)}deg`);
+        el.style.setProperty('--mx', `${(px * 100).toFixed(1)}%`);
+        el.style.setProperty('--my', `${(py * 100).toFixed(1)}%`);
+      });
     });
     el.addEventListener('pointerleave', () => {
+      cachedRect = null;
+      if (tiltRaf) {
+        cancelAnimationFrame(tiltRaf);
+        tiltRaf = 0;
+      }
       el.classList.remove('is-tilting');
       el.style.setProperty('--rx', '0deg');
       el.style.setProperty('--ry', '0deg');
@@ -209,6 +293,14 @@ if (!reducedMotion) {
       });
     }
   }
+  window.addEventListener('scroll', () => {
+    // Clear hover tilt smoothly if user scrolls away while hovering
+    for (let i = 0; i < tiltEls.length; i++) {
+      if (tiltEls[i].classList.contains('is-tilting')) {
+        tiltEls[i].classList.remove('is-tilting');
+      }
+    }
+  }, { passive: true });
 }
 
 // Copy install snippet button
